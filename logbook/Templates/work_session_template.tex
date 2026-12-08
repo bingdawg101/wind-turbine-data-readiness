@@ -1,0 +1,75 @@
+% ============================================================
+% WORK SESSION NOTES -- TEMPLATE
+% Copy to:  Logbook/Work Sessions/YYYY-MM-DD_Session-NNN_Short-Title.tex
+% One entry per working session; write it the same day (guidance: update immediately after significant activity). Label every activity with a tag:
+%   \act{LIT} literature   \act{CODE} coding   \act{DATA} data/analysis
+%   \act{WRITE} writing    \act{ADMIN} admin/compliance   \act{MEET} meetings
+%   \act{PLAN} planning    \act{LEARN} learning a skill
+% Compile:  latexmk -pdf <file>.tex     (or run Logbook/build.sh)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+
+\renewcommand{\entrytype}{Work session}
+\renewcommand{\entrydate}{DD Month YYYY}   % <-- date shown in header
+
+\begin{document}
+
+\entryheader{Work session NNN}{Short title: what this session was about}
+
+\begin{metatable}
+  Date          & DD Month YYYY \\
+  Time          & HH:MM--HH:MM \quad (total: X.X h) \\
+  Location      & \todo{where} \\
+  Related task  & Task N -- name (due YYYY-MM-DD) \\
+  Tags          & \act{LIT} \act{CODE} \\
+\end{metatable}
+
+\section*{Objective}
+\todo{What did I set out to achieve this session, and why?}
+
+\section*{Work done}
+\begin{tabularx}{\linewidth}{@{}p{1.6cm}Xp{1.6cm}@{}}
+\toprule
+Tag & What I did & Time \\
+\midrule
+\act{CODE} & \todo{specific action, tool or method} & \todo{h} \\
+\act{DATA} & \todo{specific action} & \todo{h} \\
+\bottomrule
+\end{tabularx}
+
+\section*{Results and observations}
+\todo{What happened? Numbers, plots, findings, things that surprised me. Reference figures/files.}
+
+\section*{Problems, decisions and rationale}
+\begin{itemize}
+  \item \textbf{Problem:} \todo{issue} \quad \textbf{Response:} \todo{what I did} \quad \textbf{Why:} \todo{reasoning}
+\end{itemize}
+
+\section*{Checks and validation}
+\todo{Independent spot checks, sanity checks, unit tests or comparisons against a reference. ``None this session'' is fine, but say so.}
+
+\section*{Outputs and evidence}
+\begin{itemize}
+  \item Files / scripts: \todo{path, e.g.\ \texttt{code/qc/gaps.py}}
+  \item Data sources used: \todo{database, table, date range}
+  \item Version control: \todo{commit hash or ``none yet''}
+\end{itemize}
+
+\section*{Reflection}
+\todo{What went well, what I would do differently, what I learned, any support needed.}
+
+\section*{Decision log and professional review (optional)}
+\begin{itemize}
+  \item Decision log entry added? \todo{ID, e.g.\ D-004, or ``no''}
+  \item Notes for the Professional Review (environmental/societal, EDI, quality management, commercialisation, team performance, ethics): \todo{any observation worth keeping, or ``none''}
+\end{itemize}
+
+\section*{Next steps}
+\begin{enumerate}
+  \item \todo{next action}
+\end{enumerate}
+
+\textbf{Raise with supervisor?} \todo{questions to bring to next meeting}
+
+\end{document}

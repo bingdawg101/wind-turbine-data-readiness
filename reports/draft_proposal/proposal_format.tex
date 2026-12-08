@@ -1,0 +1,250 @@
+\documentclass[10pt,a4paper]{article}
+
+% Research Proposal and Project Management Review template
+% This template is designed for: 1 page Research Proposal + 1 page Gantt chart
+% + a Professional Review of no more than 2 A4 pages.
+
+\usepackage[top=1.55cm,bottom=1.55cm,left=1.65cm,right=1.65cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{array,booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{pgfgantt}
+\usetikzlibrary{backgrounds}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\titleformat*{\section}{\normalsize\bfseries\color{durhamblue}}
+\titlespacing*{\section}{0pt}{4pt}{0pt}
+\usepackage{enumitem}
+\setlist{leftmargin=1.3em,topsep=1pt,partopsep=0pt}
+
+\definecolor{durhamblue}{RGB}{0,45,80}
+\definecolor{lightblue}{RGB}{220,234,244}
+\definecolor{riskred}{RGB}{160,40,40}
+
+\hypersetup{colorlinks=true,linkcolor=durhamblue,urlcolor=durhamblue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Draft Research Proposal}
+\rhead{\textit{BINGHAM, Benjamin}}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Helpful placeholder command. Replace every placeholder before submission.
+\newcommand{\placeholder}[1]{\textcolor{riskred}{\textit{<#1>}}}
+\newcommand{\criterion}[1]{\textbf{#1}}
+
+\begin{document}
+
+% =====================================================================
+% PAGE 1: FINALISED RESEARCH PROPOSAL
+% No separate cover sheet. Put assignment title and full name at the top.
+% Keep this entire section to ONE A4 PAGE.
+% =====================================================================
+
+{\large\bfseries MEng Research and Development Project: Draft Research Proposal}\\[1pt]
+\textbf{Benjamin Bingham}\hfill\textbf{Project title:} Wind Turbine Data Readiness for AI\hfill\textbf{Supervisor:} Dr Peter Matthews
+
+\section*{1. Project Status}
+Wind turbines record their sensor readings every 10 minutes in a log called SCADA data. These logs train machine-learning models that spot faults early, so any errors in them mean the models learn from bad data. My project finds the real errors, builds tools to detect them and measures how much they change a fault-detection model.
+
+I am using CARE to Compare [1], a public dataset stored on Durham's server. It covers 36 turbines on three wind farms, split into 95 labelled datasets, 45 of which contain a fault. It also comes with a published score and a baseline model that scores 0.66, which gives me a fixed yardstick.
+
+The data exploration is done and the baseline model has been reproduced. Defining normal turbine behaviour is under way. The detection tools, planted test errors and experiments are still to come.
+
+\section*{2. Progress Review}
+\textbf{What I have done.} I submitted the compliance pack for the 9 November deadline, then connected to the department's database and matched all 95 datasets to their fault labels. I catalogued 20 error types across the three farms. The strangest were temperatures stuck at exactly 205\,\textdegree C and 850\,\textdegree C. I suspect these are wiring faults, because a loose or broken wire makes this type of sensor read the top of its scale. I rebuilt the score and the baseline model, and my version scores 0.60 to 0.65 against the published 0.66. One finding stood out. On Farm A, the labels mark the two weeks before each fault as ``turbine down'', and the score ignores those rows. That leaves 11 of its 12 faults with nothing to score, which is a data-quality problem changing a machine-learning result.
+
+\textbf{What changed.} I narrowed the project to errors in sensor values and dropped checks on timestamps and file formats. I also dropped the idea of keeping bad rows with a warning flag, because the flag gives away where the faults are. A second dataset is now optional, since CARE to Compare already has three farms to compare.
+
+\section*{3. Updated Aim and Objectives}
+\textbf{Aim:} Find the real sensor errors in public wind turbine SCADA data, detect them reliably and measure how much they change an early fault-detection model.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+  \item Fix one version of the baseline model as my reference, run with at least three random seeds, by 18 December.
+  \item Define normal behaviour for the key sensors on all three farms, using turbine status and wind speed, by 8 January.
+  \item Build detection rules for at least five types of error, with a confidence level on every flag, by 22 January.
+  \item Plant known errors and report how many each rule catches and how many false alarms it raises, by 12 February.
+  \item Measure how the score changes when each error is added to 1, 5 and 10\% of rows, and how much of the loss removing, masking or repairing the data wins back, by 26 February.
+\end{enumerate}
+Together these still answer my four original research questions from October. The same method could later be tried on the other datasets on the server with minor changes.
+
+\section*{4. Revised Timeline}
+The Gantt chart on page 2 shows the revised plan. The data held more errors than I expected, so detection and the experiments have moved back about a month. I reproduced the baseline early and kept a spare week before the 26 February cut-off. Late January is the busiest point, so I will start writing the literature review before Christmas.
+
+\section*{5. Deliverables}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \textbf{D1 Error catalogue:} 20 error types with size, timing and likely cause. Done, final version by 22 January.
+  \item \textbf{D2 Baseline model and score code:} within 0.06 of the published 0.66 over three seeds, by 18 December.
+  \item \textbf{D3 Detection toolkit:} rules for at least five error types and a quality report per turbine, by 29 January.
+  \item \textbf{D4 Error-injection code:} plants each error at a set rate and repeats exactly, by 29 January.
+  \item \textbf{D5 Experiment results:} detection rates, score changes and the best fix for each error, by 26 February.
+  \item \textbf{D6 Code repository:} all code on Git from mid-December.
+\end{itemize}
+
+\section*{6. Challenges and Mitigation}
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \textbf{The paper leaves out some model details.} I will pick one version, justify it and ask the authors. I measure changes against my own baseline, so a small gap to 0.66 does not matter.
+  \item \textbf{Computation stops on 26 February.} Long jobs will run overnight. If time is short, fewer error types on fewer farms is still a complete study.
+  \item \textbf{There are few real faults to test on.} Planted errors give a known answer, and Farms B and C carry the comparison.
+  \item \textbf{An odd reading could be an early sign of a real fault.} Each flag gets a confidence level and is checked separately inside fault periods.
+\end{itemize}
+
+\vfill
+{\footnotesize\textbf{Reference:} [1] C.\ G\"uck, C.\ M.\ A.\ Roelofs and S.\ Faulstich, ``CARE to Compare: a real-world benchmark dataset for early fault detection in wind turbine data,'' \textit{Data} 9(12), 138, 2024.\par}
+
+\newpage
+% =====================================================================
+% PAGE 2: REVISED GANTT CHART
+% Replace the example periods and tasks. Show completed work, future work,
+% dependencies, milestones/deliverables, review points and contingency.
+% =====================================================================
+
+{\Large\bfseries Revised Project Timeline and Gantt Chart}\\
+\textbf{Project title:} Wind Turbine Data Readiness for AI\hfill
+\textbf{Student:} Benjamin Bingham
+
+\vspace{2mm}
+\begin{center}
+\newcommand{\xu}{0.0515cm}% width of one day
+\begin{ganttchart}[
+  time slot format=isodate,
+  hgrid={draw=black!8},
+  vgrid={*6{draw=none},{draw=black!18}},
+  x unit=\xu,
+  y unit title=0.42cm,
+  y unit chart=0.46cm,
+  title height=1,
+  bar height=0.6,
+  group height=0.35,
+  group top shift=0.35,
+  group right shift=0,
+  group left shift=0,
+  milestone height=0.7,
+  milestone left shift=-2.5,
+  milestone right shift=2.5,
+  link/.style={-latex, draw=black!70, semithick},
+  title label font=\scriptsize\bfseries,
+  title/.append style={fill=lightblue, draw=black!30},
+  bar label font=\scriptsize,
+  group label font=\scriptsize\bfseries,
+  milestone label font=\scriptsize\itshape,
+  bar/.append style={fill=durhamblue!65, draw=none},
+  group/.append style={fill=durhamblue, draw=none},
+  milestone/.append style={fill=riskred, draw=none},
+  canvas/.append style={fill=none, draw=black!40},
+  today=2026-12-07,
+  today rule/.style={draw=riskred, dashed, semithick},
+  today label={\scriptsize\textcolor{riskred}{Today, 7 Dec}},
+  today label node/.append style={anchor=north},
+]{2026-10-05}{2027-05-09}
+\gantttitlecalendar{month=shortname}\\
+\gantttitlelist[title label font=\tiny]{1,...,31}{7}\\
+%
+% ---------------- COMPLETED (grey) ----------------
+\ganttgroup[group/.append style={fill=gray!70}]{Foundation (complete)}{2026-10-05}{2026-11-27}\\
+\ganttbar[bar/.append style={fill=gray!55}]{Concept, aims, RQ1 to RQ4, logbook set-up}{2026-10-05}{2026-10-19}\\
+\ganttbar[bar/.append style={fill=gray!55}]{Compliance pack and risk assessment}{2026-10-12}{2026-11-09}
+  \ganttmilestone{}{2026-11-09}\\
+\ganttbar[bar/.append style={fill=gray!55}]{Data access, cache and exploration}{2026-10-19}{2026-11-06}\\
+\ganttbar[bar/.append style={fill=gray!55}]{Error catalogue (D1), 205/850\,\textdegree C}{2026-11-09}{2026-11-24}\\
+\ganttbar[bar/.append style={fill=gray!55}]{CARE score and baseline reproduced}{2026-11-16}{2026-11-27}\\
+\ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=gray!80}]{Supervisor meetings (Tuesdays)}{2026-10-19}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=gray!80}]{}{2026-11-10}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=gray!80}]{}{2026-11-24}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=gray!80}]{}{2026-12-01}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2026-12-08}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-01-19}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-01-26}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-02-02}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-02-09}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-02-16}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-02-23}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-03-02}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-03-09}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-03-16}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-04-27}
+  \ganttmilestone[milestone height=0.45, milestone left shift=-1.8, milestone right shift=1.8, milestone/.append style={fill=durhamblue!40}]{}{2027-05-04}\\
+\ganttmilestone{Draft proposal + logbook (7 Dec)}{2026-12-07}\\
+%
+% ---------------- BASELINE AND DETECTION ----------------
+\ganttgroup{Baseline and detection toolkit}{2026-11-30}{2027-01-29}\\
+\ganttbar{Git repository set-up (D6)}{2026-12-07}{2026-12-13}\\
+\ganttbar{Freeze CARE baseline, 3+ seeds (O1, D2)}{2026-12-07}{2026-12-18}
+  \ganttmilestone[milestone/.append style={fill=durhamblue}]{}{2026-12-18}\\
+\ganttbar[bar/.append style={fill=gray!55}]{Define normal behaviour (O2)}{2026-11-30}{2026-12-06}
+  \ganttbar{}{2026-12-07}{2026-12-23}
+  \ganttbar{}{2027-01-01}{2027-01-08}\\
+\ganttbar[name=det]{Detectors v1, $\geq$5 error types (O3)}{2027-01-04}{2027-01-22}
+  \ganttmilestone[milestone/.append style={fill=durhamblue}]{}{2027-01-22}\\
+\ganttbar{Data-quality report per turbine (D3)}{2027-01-18}{2027-01-29}\\
+%
+% ---------------- EXPERIMENTS ----------------
+\ganttgroup{Experiments (computation)}{2027-01-11}{2027-02-26}\\
+\ganttbar[name=inj]{Error-injection framework (D4)}{2027-01-11}{2027-01-29}\\
+\ganttbar[name=clean]{Clean real errors, re-score baseline}{2027-01-25}{2027-02-05}\\
+\ganttbar[name=val]{Detector validation, planted errors (O4)}{2027-02-01}{2027-02-12}\\
+\ganttbar[name=imp]{Impact experiments: type $\times$ rate (O5)}{2027-02-01}{2027-02-19}\\
+\ganttbar[name=treat]{Treatments and recovery (O5, D5)}{2027-02-10}{2027-02-24}\\
+\ganttbar{Cross-farm check (tune A, test B/C)}{2027-02-15}{2027-02-24}\\
+\ganttbar[bar/.append style={fill=orange!75}]{Contingency: computation}{2027-02-20}{2027-02-26}\\
+\ganttmilestone{Computations end (26 Feb)}{2027-02-26}\\
+%
+% ---------------- WRITING ----------------
+\ganttgroup{Literature and writing}{2026-11-16}{2027-05-09}\\
+\ganttbar[bar/.append style={fill=gray!55}]{Literature search and reading}{2026-11-16}{2026-12-06}
+  \ganttbar{}{2026-12-07}{2026-12-23}
+  \ganttbar{}{2027-01-01}{2027-01-15}\\
+\ganttbar{Literature review write-up (Task 4)}{2026-12-21}{2026-12-23}
+  \ganttbar{}{2027-01-01}{2027-01-29}\\
+\ganttbar{Final proposal + PM review (Task 3)}{2027-01-11}{2027-01-29}\\
+\ganttmilestone{Tasks 3 and 4 due (1 Feb)}{2027-02-01}\\
+\ganttbar{Analysis, figures, outline report}{2027-02-22}{2027-03-07}
+  \ganttmilestone{}{2027-03-08}\\
+\ganttbar{Dissertation drafting}{2027-03-01}{2027-04-04}
+  \ganttmilestone[milestone/.append style={fill=durhamblue}]{}{2027-04-05}\\
+\ganttbar{Revisions and final pack}{2027-04-05}{2027-04-23}\\
+\ganttbar{A3 poster}{2027-04-05}{2027-04-26}\\
+\ganttbar[bar/.append style={fill=orange!75}]{Contingency: writing}{2027-04-19}{2027-04-25}\\
+\ganttmilestone{Final pack (26 Apr), poster (28 Apr)}{2027-04-26}
+  \ganttmilestone{}{2027-04-28}\\
+\ganttbar{Oral examination preparation}{2027-04-26}{2027-05-09}
+%
+\ganttlink{det}{clean}
+\ganttlink{det}{val}
+\ganttlink{inj}{imp}
+\ganttlink{imp}{treat}
+% University vacations (days from 5 Oct): Christmas 12 Dec--10 Jan = 68--97, Easter 20 Mar--25 Apr = 166--202
+\node[font=\tiny, rotate=90, anchor=east, text=durhamblue!70] at ({184.5*\xu},-1.0cm) {Easter vacation, 20 Mar to 25 Apr};
+% My Christmas break shading (24--31 Dec = days 80--87 from 5 Oct)
+
+\begin{pgfonlayer}{background}
+\coordinate (cvL) at ({68*\xu},-0.84cm); \coordinate (cvR) at ({98*\xu},0);
+\fill[durhamblue!8, opacity=0.7] (cvL) rectangle (cvR |- current bounding box.south);
+\coordinate (evL) at ({166*\xu},-0.84cm); \coordinate (evR) at ({203*\xu},0);
+\fill[durhamblue!8, opacity=0.7] (evL) rectangle (evR |- current bounding box.south);
+\coordinate (xmasL) at ({80*\xu},-0.84cm);
+\coordinate (xmasR) at ({88*\xu},0);
+\fill[orange!25, opacity=0.6] (xmasL) rectangle (xmasR |- current bounding box.south);
+\end{pgfonlayer}
+\node[font=\tiny, rotate=90, anchor=east, text=orange!70!black] at ({84*\xu},-1.0cm) {Christmas, 24 to 31 Dec};
+\end{ganttchart}
+\end{center}
+
+\vspace{-1mm}
+\textbf{How to read the chart}
+\begin{itemize}\setlength{\itemsep}{1pt}\small
+  \item Each column is one week of the project, starting on Monday 5 October. Grey bars show work I have finished and blue bars show work still to come. Where a bar turns from grey to blue, that task is already under way. The orange bars are spare time in case something overruns.
+  \item Red diamonds are the module deadlines. Dark blue diamonds are my own checkpoints: freezing the baseline model on 18 December, finishing the first set of error detectors on 22 January and sending a full draft to my supervisor on 5 April.
+  \item The small diamonds are my weekly Tuesday meetings with my supervisor. We do not meet between 8 December and 19 January or over the Easter vacation. The pale blue bands are the university vacations, and the orange band is the week I am taking off at Christmas.
+  \item The thin arrows join tasks that depend on each other. The experiments in February can only run once the detectors and the error-injection code are ready in January. All of it has to finish by 26 February, when computation must stop.
+  \item The plan has moved since October. Exploring the data turned up more errors than I expected, so defining normal behaviour and building the detectors now run into January. The literature review also started later than planned, in mid-November. I reproduced the baseline model early to win some of that time back. Late January will be the busiest stretch, with two submissions due on 1 February.
+  \item The tags O1 to O5 and D1 to D6 match the objectives and deliverables on page 1.
+\end{itemize}
+
+\end{document}

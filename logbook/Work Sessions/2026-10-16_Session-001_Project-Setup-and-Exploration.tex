@@ -1,0 +1,69 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+
+\renewcommand{\entrytype}{Work session}
+\renewcommand{\entrydate}{16 October 2026}
+
+\begin{document}
+
+\entryheader{Work session 001}{Project setup and initial exploration}
+
+\begin{metatable}
+  Date          & 16 October 2026 \\
+  Time          & 14:00 - 18:00 \\
+  Location      & Bill Bryson Library \\
+  Related task  & Tasks 1 and 2 preparation; Supervisor meeting 1 \\
+  Tags          & \act{ADMIN} \act{DATA} \act{PLAN} \act{LIT} \act{LEARN} \\
+\end{metatable}
+
+\section*{Objective}
+Understand the project brief, the module requirements and the data available, and prepare a discussion document for the first supervisor meeting.
+
+\section*{Work done}
+\begin{tabularx}{\linewidth}{@{}p{1.6cm}Xp{1.4cm}@{}}
+\toprule
+Tag & What I did & Time \\
+\midrule
+\act{ADMIN} & Read the project brief (ID 77) and the Task 1 Compliance Pack brief; identified deadlines and requirements (compliance pack due 9 Nov 2026). & 0.25 hr \\
+\act{ADMIN} & Collected all task briefs; created one folder per task named with assessment type and due date; read the project guidelines, marking matrix, logbook guidance and introductory lecture. & 0.25 hr \\
+\act{DATA} & Reviewed supervisor's \texttt{Durham-SQL-access} repository (\texttt{power\_curve.py}, \texttt{sql\_colmap.json}). Connected to the SQL server with the supplied read-only credentials and inspected the schema (databases, tables, row counts, date ranges, turbine counts). & 1.0 hr \\
+\act{DATA} & Sampled one turbine-quarter from several datasets and computed basic quality statistics (rows, expected interval, duplicates, nulls, negative values); plotted raw power curves. & 0.5 hr \\
+\act{PLAN} & Developed the project concept (error detection toolkit + controlled error injection + impact on ML fault detection) and a draft timeline against the official deadlines. & 0.5 hr \\
+\act{LEARN} & Set up a \LaTeX\ logbook system (templates, shared style, build script) for dated, tagged records. & 1.0 hr \\
+\bottomrule
+\end{tabularx}
+
+\section*{Results and observations}
+\begin{itemize}
+  \item The database holds seven wind SCADA tables across five sources (Penmanshiel, Kelmarsh, EngieGreen, OpenEDP, CARE to Compare A/B/C), with 4 to 22 turbines each and 83 to 957 columns.
+  \item CARE to Compare and OpenEDP include labelled fault events or failure tables, giving ground truth for an impact study.
+  \item Project timetable: computations must conclude by \textbf{26 February 2027}, which constrains scope.
+  \item Initial quality statistics for one turbine-quarter per dataset are in the exploration document (Supervisor Meeting 1 folder).
+\end{itemize}
+
+\section*{Problems, decisions and rationale}
+\begin{itemize}
+  \item \textbf{Decision:} pursue the ``detection + impact'' concept rather than detection only. \textbf{Why:} the marking matrix rewards an original contribution and rigorous analysis (Depth and Rigour 40\%), and impact on AI directly answers the brief's ``readiness for AI''.
+  \item \textbf{Decision:} use controlled error injection for validation. \textbf{Why:} real data has no known error ground truth.
+  \item \textbf{Problem:} Task 6 brief supplied is the BEng module (ENGI 3262). \textbf{Response:} flagged to confirm with supervisor/coordinator which brief applies.
+\end{itemize}
+
+\section*{Outputs and evidence}
+\begin{itemize}
+  \item \texttt{Supervisor\_Meeting\_1\_Project\_Exploration.pdf} in the Supervisor Meeting 1 folder
+  \item \texttt{Logbook/} (templates and build script)
+  \item Data sources: Durham open-energy SQL server, metadata and small samples only.
+  \item Version control: none yet (to set up).
+\end{itemize}
+
+
+\section*{Next steps}
+\begin{enumerate}
+  \item Hold supervisor meeting 1; record it using the meeting template.
+  \item Draft the risk assessment and EC2 ethics form (due 9 Nov) after confirming with supervisor.
+  \item Set up a version-controlled repository and the cached data-access layer.
+\end{enumerate}
+
+\textbf{Raise with supervisor?} Scope, primary datasets, local caching, which Task 6 brief applies.
+
+\end{document}

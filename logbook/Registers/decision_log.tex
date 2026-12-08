@@ -1,0 +1,24 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+\renewcommand{\entrytype}{Decision log}
+\renewcommand{\entrydate}{Running record}
+\begin{document}
+\entryheader{Register}{Decision log}
+\begin{longtable}{@{}p{1.1cm}p{2.0cm}p{3.6cm}p{3.4cm}p{3.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Date} & \textbf{Decision} & \textbf{Alternatives considered} & \textbf{Rationale / evidence} \\
+\midrule\endhead
+D-001 & 16 Oct 2026 & Pursue detection \emph{plus} impact on ML fault detection (concept B). & Detection toolkit only (concept A). & Marking matrix rewards original contribution and rigour; impact answers ``readiness for AI''. Session 001. \\
+D-002 & 16 Oct 2026 & Validate detectors by controlled error injection, confirmed on real labelled events. & Validate on real data only. & Real data has no known error ground truth. Session 001. \\
+D-003 & 16 Oct 2026 & Provisional: CARE to Compare as primary dataset; Kelmarsh/Penmanshiel for physics checks. \emph{Pending supervisor.} & Single dataset; other farms primary. & Labelled events plus multiple farms. Session 001. \\
+D-004 & 19 Oct 2026 & Look for faults in sensor values only. Drop timestamp and format checks. & Wider data-quality checks. & Agreed in Meeting 01. Format problems are a different kind of problem. \\
+D-005 & 10 Nov 2026 & Judge detection rules separately for each operating state. & One rule for all rows. & Healthy readings look different when the turbine is stopped. Meeting 02. \\
+D-006 & 10 Nov 2026 & Use the literature to set definitions, success measures and experiment design. & Make my own definitions. & Easier to defend. Meeting 02. \\
+D-007 & 17 Nov 2026 & Treat ceiling values (205\,\textdegree C, 850\,\textdegree C) as missing. & Keep them, or cap them. & They look like wiring faults, not real temperatures. Session 007. \\
+D-008 & 17 Nov 2026 & Do not use a ``bad data'' flag column as a model input. & Keep bad rows with a flag. & The flag leaks the fault labels (61.5\% against 4.4\%). Session 007. \\
+D-009 & 24 Nov 2026 & CARE to Compare is the only main dataset. Kelmarsh and Penmanshiel become optional. Closes D-003. & Second dataset for all experiments. & Three farms already give a cross-farm test. Server holds the corrected version. Session 008. \\
+D-010 & 24 Nov 2026 & Use the paper's autoencoder as the baseline model. & Simpler temperature model. & Reproduced at 0.60 to 0.65 against 0.66. Meeting 03. \\
+D-011 & 7 Dec 2026 & Move detection to 22 Jan and experiments to February. & Keep the October dates. & Exploration found more errors than expected. Session 009. \\
+\bottomrule
+\end{longtable}
+\end{document}

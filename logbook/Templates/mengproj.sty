@@ -1,0 +1,95 @@
+% mengproj.sty -- shared style for the MEng project logbook and supervisor documents
+% Project: Wind Turbine Data Readiness for AI (ENGI 4093, Durham University)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mengproj}[2026/10/16 MEng project logbook style]
+
+\RequirePackage[a4paper,margin=22mm,headheight=15pt,headsep=8mm]{geometry}
+\RequirePackage{tgtermes}
+\RequirePackage{tgheros}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage{microtype}
+\RequirePackage{xcolor}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{enumitem}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{graphicx}
+\RequirePackage{amsmath}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black]{hyperref}
+
+% ---------- Identity (edit once here) ----------
+\newcommand{\studentname}{Ben Bingham}
+\newcommand{\supervisorname}{Peter Matthews}
+\newcommand{\projecttitle}{Wind Turbine Data Readiness for AI}
+\newcommand{\modulecode}{ENGI 4093}
+
+% ---------- Colours (monochrome, formal) ----------
+\definecolor{duruni}{HTML}{000000}
+\definecolor{softgrey}{HTML}{F2F2F2}
+\definecolor{rulegrey}{HTML}{808080}
+\definecolor{noteink}{HTML}{4D4D4D}
+\definecolor{tagMEET}{HTML}{000000}
+\definecolor{tagCODE}{HTML}{000000}
+\definecolor{tagDATA}{HTML}{000000}
+
+% ---------- Header / footer ----------
+\newcommand{\entrytype}{Logbook}
+\newcommand{\entrydate}{\today}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{\modulecode} \textperiodcentered{} \studentname}
+\fancyhead[R]{\small \entrytype\ \textperiodcentered{} \entrydate}
+\fancyfoot[C]{\small Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegrey}\leaders\hrule height \headrulewidth\hfill}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{nosep,leftmargin=*,itemsep=0.2em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.25}
+
+% ---------- Section style ----------
+\RequirePackage{titlesec}
+\RequirePackage{needspace}
+\titleformat{\section}{\normalsize\bfseries\scshape}{}{0pt}{}[\vspace{-0.5em}{\color{rulegrey}\titlerule[0.4pt]}]
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
+\let\mp@oldsection\section
+\renewcommand{\section}{\needspace{7\baselineskip}\mp@oldsection}
+\let\mp@oldsubsection\subsection
+\renewcommand{\subsection}{\needspace{5\baselineskip}\mp@oldsubsection}
+
+% ---------- Entry title block ----------
+% \entryheader{<kind, e.g. Work session 001>}{<short title>}
+\newcommand{\entryheader}[2]{%
+  {\small\scshape\bfseries #1}\par\vspace{-0.2em}
+  {\Large\bfseries\raggedright #2\par}\vspace{-0.4em}
+  {\color{black}\rule{\linewidth}{0.8pt}}\par\vspace{0.2em}}
+
+% Metadata table: \begin{metatable} Key & Value \\ ... \end{metatable}
+\newenvironment{metatable}{%
+  \par\noindent\setlength{\parskip}{0pt}\begin{tabular}{@{}> {\bfseries}l@{\hspace{1.2em}}p{\dimexpr\linewidth-3.2cm-2\tabcolsep\relax}@{}}}{%
+  \end{tabular}\par}
+
+% ---------- Activity tags (label what was done) ----------
+% \act{LIT} \act{CODE} \act{DATA} \act{WRITE} \act{ADMIN} \act{MEET} \act{PLAN} \act{LEARN}
+\newcommand{\act}[1]{%
+  \tikz[baseline=(t.base)]\node[draw=black,line width=0.4pt,text=black,inner xsep=3pt,inner ysep=1.2pt,font=\scriptsize\bfseries\sffamily] (t) {#1};}
+
+% ---------- Action status ----------
+\newcommand{\stDone}{\textbf{Complete}}
+\newcommand{\stPart}{\textbf{Partial}}
+\newcommand{\stOpen}{\textbf{Outstanding}}
+
+% ---------- Callout box ----------
+\newtcolorbox{callout}[1][]{enhanced,breakable,colback=white,colframe=black!70,
+  boxrule=0.5pt,arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+
+% ---------- Writing fields (placeholders in templates) ----------
+\newcommand{\todo}[1]{\textcolor{noteink}{\textit{[#1]}}}

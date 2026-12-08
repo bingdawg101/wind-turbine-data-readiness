@@ -1,0 +1,90 @@
+% ============================================================
+% SUPERVISOR MEETING NOTES -- Meeting 01
+% Logbook/Meeting Notes/2026-10-19_Meeting-01_Project-Exploration.tex
+% Fields and order follow the Department's Student Logbook Guidance (8 required items).
+% Compile:  latexmk -pdf <file>.tex     (or run Logbook/build.sh)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+
+\renewcommand{\entrytype}{Supervisor meeting}
+\renewcommand{\entrydate}{19 October 2026}   % <-- date shown in header
+
+\begin{document}
+
+\entryheader{Supervisor meeting 01}{Project exploration and baseline definition}
+
+\section*{1. Meeting details}
+\begin{metatable}
+  Date          & 19 October 2026 \\
+  Time          & 10:00 to 10:45 \\
+  Location      & \supervisorname's office, E237 Christopherson Building of Engineering, Durham University \\
+  Participants  & \studentname; \supervisorname \\
+  Meeting no.   & 01 \\
+  Related task  & Task 1: Compliance Pack (compulsory) (due 2026-11-09) \\
+\end{metatable}
+
+\section*{2. Feedback from previous supervision}
+Not applicable. This was the first supervision meeting, so there was no previous feedback.
+
+\section*{3. Actions agreed at previous supervision}
+Not applicable. This was the first supervision meeting, so there were no previous actions.
+
+\section*{4. Goals achieved since the last supervision}
+This was the first meeting, so this section records the preparation completed beforehand.
+\begin{itemize}
+  \item \act{PLAN} Explored the project brief, the module documents and the database structure, and prepared a discussion document proposing a project concept (Work session 001 and the Meeting 1 discussion document, 16 October 2026).
+  \item \act{ADMIN} Reviewed the Task 1 brief and the F2 General Risk Assessment template, and drafted a broad list of hazards to discuss with my supervisor (Work session 002).
+\end{itemize}
+
+\section*{5. Reflection on progress}
+This was the first meeting, we discussed the first steps of data exploration which I am to begin after this meeting. I need to spend some time refining my exact scope which will commence with my risk assessment and EC2 ethics form.
+
+\section*{6. Discussion during the meeting}
+\subsection*{Scope: faults, not data quality}
+We are not necessarily looking for data quality issues. A formatting error is a different kind of problem to the one this project targets. The starting point is to look for faults in the signals themselves, for example frozen sensors.
+
+\subsection*{Defining normality}
+A baseline of normal behaviour must be established to compare against. This means defining a range of values that would pass as normal.
+
+\subsection*{Testing across operating conditions}
+For each error type, the check should be tested across the full range of wind speeds, and its power (ability to detect the error) tested.
+
+\subsection*{Evaluating success}
+Open question raised: how can I test how successfully I have performed? This needs a defined validation approach.
+
+\subsection*{Ethics}
+I should develop a unique viewpoint on the ethics of the project, in particular what happens if I get it wrong.
+
+\subsection*{Tools}
+DBeaver was recommended as an SQL client for exploring the project database.
+
+\subsection*{Decisions made}
+\begin{enumerate}
+  \item Proceed with Option B (SCADA error-detection toolkit, controlled error injection, and impact on ML fault detection)
+  \item Focus on detecting faults such as frozen sensors, rather than data-quality issues such as formatting errors, because formatting errors are a different problem to the one the project targets.
+  \item COSHH assessment is not needed
+\end{enumerate}
+
+\section*{7. Agreed actions and next steps}
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}Xp{2.6cm}@{}}
+\toprule
+\# & Action (to complete before next meeting) & Deadline \\
+\midrule
+1 & Explore the database data in DBeaver to get to know its structure and format & Before next meeting \\
+2 & Start the Task 1 risk assessment & Task 1 due 9 Nov 2026 \\
+3 & Start the EC2 ethics form & Task 1 due 9 Nov 2026 \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Next meeting:} To be confirmed. Both student and supervisor are away next week.
+
+\section*{8. Updated project plan}
+\begin{itemize}
+  \item \act{PLAN} \textbf{Milestones:} No change.
+  \item \act{PLAN} \textbf{Risks:} No change.
+  \item \act{PLAN} \textbf{Scope:} Option B confirmed. Focus is on faults such as frozen sensors rather than data quality issues. Baseline of normal behaviour to be defined first.
+  \item \act{PLAN} \textbf{Gantt chart:} No change.
+\end{itemize}
+
+\end{document}

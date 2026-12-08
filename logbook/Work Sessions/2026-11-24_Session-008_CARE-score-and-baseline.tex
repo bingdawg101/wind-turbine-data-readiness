@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+\renewcommand{\entrytype}{Work session}
+\renewcommand{\entrydate}{24 November 2026}
+\begin{document}
+\entryheader{Work session 008}{CARE score and baseline model reproduced}
+
+\begin{metatable}
+  Date          & 24 November 2026 \\
+  Related task  & Task 2: Draft Research Proposal (due 2026-12-07) \\
+  Tags          & \act{CODE} \act{DATA} \act{LEARN} \\
+\end{metatable}
+
+\section*{What I did}
+\begin{itemize}
+  \item Wrote the CARE score from the paper and tested it on the paper's own simple cases before using it.
+  \item Trained the paper's autoencoder model on Farm A (22 datasets, three random seeds).
+  \item Ran it on all 95 datasets across the three farms.
+  \item Made a narrated video overview of seven key papers to help me learn the literature.
+\end{itemize}
+
+\section*{Results}
+\begin{itemize}
+  \item Score check: flag nothing and flag everything both give 0, random gives 0.46 to 0.50. The paper gives 0, 0 and 0.5.
+  \item The server holds the corrected dataset (45 fault and 50 normal datasets).
+  \item Farm A: 0.44 $\pm$ 0.02 against 0.40 for random guessing.
+  \item All farms: 0.60 to 0.65 against the published 0.66, depending on how the data is scaled and how one rule in the paper is read.
+  \item Farm A labels mark the 14 days before each fault as turbine down, so 11 of its 12 faults have nothing left to score.
+\end{itemize}
+
+\section*{Outputs}
+\begin{itemize}
+  \item \texttt{CARE Baseline/01\_care\_score.ipynb}, \texttt{02\_autoencoder\_farm\_a.ipynb}, \texttt{03\_all\_farms.ipynb}
+  \item \texttt{Videos and Notes/01\_overview.mp4}
+\end{itemize}
+
+\section*{Next steps}
+\begin{enumerate}
+  \item Pick one version of the baseline and run more seeds.
+  \item Email the dataset authors about the scaling and the alarm rule.
+\end{enumerate}
+
+\end{document}

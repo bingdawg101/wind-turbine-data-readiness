@@ -1,0 +1,157 @@
+<title>Meeting 3 Summary</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one scrolling page in five short blocks a supervisor can scan in two minutes: the project, what's done, the key finding, the plan, the questions. */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --ink:#18212b; --sec:#55606d; --line:#d7dde4;
+  --blue:#1f5f99; --blue-soft:#e3edf7; --orange:#c4621a; --orange-soft:#fbeee3;
+  --aqua:#1d7d74; --aqua-soft:#e1f2ef; --grey:#9aa6b3;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --surface:#19212a; --ink:#e6ebf0; --sec:#9aa6b3; --line:#2c3743;
+  --blue:#7fb2e5; --blue-soft:#1b2c3e; --orange:#f0a066; --orange-soft:#33251a;
+  --aqua:#6cc7bb; --aqua-soft:#16302d; --grey:#5d6875; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --surface:#19212a; --ink:#e6ebf0; --sec:#9aa6b3; --line:#2c3743;
+  --blue:#7fb2e5; --blue-soft:#1b2c3e; --orange:#f0a066; --orange-soft:#33251a;
+  --aqua:#6cc7bb; --aqua-soft:#16302d; --grey:#5d6875; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:920px;margin:0 auto;padding-block:32px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-0.01em;line-height:1.2}
+h1{font-size:clamp(28px,4.5vw,38px);font-weight:800}
+h2{font-size:22px;font-weight:800}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:70ch}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sec)}
+.m{color:var(--sec);font-size:.92em}
+.m::before{content:"= ";font-family:var(--f-mono);font-size:.85em}
+section{display:grid;gap:14px;margin-top:44px}
+.head{display:flex;gap:12px;align-items:baseline;border-top:2px solid var(--ink);padding-top:12px}
+.head .n{font-family:var(--f-mono);font-size:13px;color:var(--blue)}
+.one{background:var(--blue-soft);border-radius:6px;padding:18px 20px;font-size:18px;line-height:1.5}
+.one b{color:var(--blue)}
+.done{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:grid;gap:6px;align-content:start;min-width:0}
+.card .tag{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--aqua)}
+.card p{font-size:15px;color:var(--sec)}
+.card p b{color:var(--ink);font-weight:600}
+.find{background:var(--orange-soft);border-radius:6px;padding:18px 20px;display:grid;gap:8px}
+.find h3{color:var(--orange);font-size:18px}
+.find p{font-size:15.5px}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:grid;gap:10px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:170px 1fr 52px;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:22px;background:var(--bg);border-radius:3px;position:relative;overflow:visible}
+.bar .fill{height:100%;border-radius:3px}
+.bar .v{font-family:var(--f-mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.target{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--orange)}
+.target span{position:absolute;top:-18px;left:4px;font-family:var(--f-mono);font-size:11px;color:var(--orange);white-space:nowrap}
+.note{font-size:13px;color:var(--sec)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.step{flex:1 1 140px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;display:grid;gap:3px;min-width:0}
+.step b{font-family:var(--f-display);font-size:15px;color:var(--blue)}
+.step span{font-size:13px;color:var(--sec)}
+.step.now{border-color:var(--aqua);background:var(--aqua-soft)}
+.step.now b{color:var(--aqua)}
+.arr{align-self:center;color:var(--sec);font-family:var(--f-mono)}
+.dates{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--f-mono);font-size:13px;color:var(--sec)}
+.dates b{color:var(--ink);font-weight:500}
+ol.q{margin:0;padding-left:22px;display:grid;gap:10px}
+ol.q li{max-width:72ch}
+ol.q li::marker{font-family:var(--f-mono);color:var(--blue)}
+ol.q span{color:var(--sec);font-size:14.5px;display:block}
+.script{background:var(--surface);border:1px dashed var(--line);border-radius:6px;padding:16px 18px;display:grid;gap:10px;font-size:15.5px}
+footer{margin-top:40px;font-size:12.5px;color:var(--sec);border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:700px){.done{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 46px}.arr{display:none}}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Ben Bingham · ENGI 4093 Project 77 · Meeting 3 · 25 Nov 2026</div>
+  <h1>Where the project is: what I've done, what I found, what's next</h1>
+
+  <section>
+    <div class="head"><span class="n">1</span><h2>The project in one sentence</h2></div>
+    <div class="one">Find the <b>real sensor errors</b> in a public wind turbine dataset, <b>prove</b> they are errors, and <b>measure how much they change</b> a machine-learning fault detector, before and after cleaning them.</div>
+    <p class="m" style="font-size:14.5px">The dataset is CARE to Compare: 3 wind farms, 36 turbines, 95 datasets with labelled faults, plus a published score (the CARE score) and a published baseline model that scores 0.66.</p>
+  </section>
+
+  <section>
+    <div class="head"><span class="n">2</span><h2>What I've done since we last met</h2></div>
+    <div class="done">
+      <div class="card"><span class="tag">Data</span><h3>Catalogued the errors</h3><p><b>20 errors across all 3 farms</b>, each with how big it is, when it happens, and whether it gets into the data a model learns from.</p></div>
+      <div class="card"><span class="tag">Data</span><h3>Explained the 205 °C readings</h3><p>The temperature sensors work by measuring resistance. <b>A loose or broken wire reads as heat</b>, so a failed wire pins the reading at the top of the scale: 205 °C in Farm A, 850 °C in Farm C. These are sensor errors, not hot bearings.</p></div>
+      <div class="card"><span class="tag">Literature</span><h3>Read around the project</h3><p>About 30 papers. <b>The gap:</b> papers agree bad data is a problem, but nobody has measured how real errors change the CARE score on this public data. The closest paper (Chesterman 2026) uses private data.</p></div>
+      <div class="card"><span class="tag">Model</span><h3>Started reproducing the baseline</h3><p>Built the CARE score and <b>checked it against the paper</b>. Then trained the paper's model (an autoencoder) on Farm A's 22 datasets.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><span class="n">3</span><h2>First results</h2></div>
+    <div class="chart">
+      <h3>CARE score, Farm A only (0 = useless, 1 = perfect)</h3>
+      <div class="bars" role="img" aria-label="Farm A CARE scores: all normal 0, all anomaly 0, random 0.40, autoencoder 0.44; paper's all-farm baseline 0.66">
+        <div class="bar"><span>Flag nothing</span><div class="track"><div class="fill" style="width:0%"></div><div class="target" style="left:66%"><span>paper: 0.66 (all farms)</span></div></div><span class="v">0.00</span></div>
+        <div class="bar"><span>Flag everything</span><div class="track"><div class="fill" style="width:0%"></div><div class="target" style="left:66%"></div></div><span class="v">0.00</span></div>
+        <div class="bar"><span>Random guessing</span><div class="track"><div class="fill" style="width:40%;background:var(--grey)"></div><div class="target" style="left:66%"></div></div><span class="v">0.40</span></div>
+        <div class="bar"><span>My autoencoder</span><div class="track"><div class="fill" style="width:44%;background:var(--blue)"></div><div class="target" style="left:66%"></div></div><span class="v">0.44</span></div>
+      </div>
+      <p class="note">Score code checked: "flag nothing" and "flag everything" give exactly 0, and random gives 0.46–0.50 over all farms, matching the paper's 0, 0 and 0.5. Autoencoder 0.44 ± 0.02 over three runs. The paper's 0.66 is over all three farms, so it is a reference line here, not a direct comparison.</p>
+    </div>
+    <div class="chart">
+      <h3>All three farms, all 95 datasets (the paper's comparison)</h3>
+      <div class="bars" role="img" aria-label="All farms CARE scores: random 0.48, my autoencoder 0.60 to 0.65, paper 0.66">
+        <div class="bar"><span>Random guessing</span><div class="track"><div class="fill" style="width:48%;background:var(--grey)"></div><div class="target" style="left:66%"><span>paper: 0.66</span></div></div><span class="v">0.48</span></div>
+        <div class="bar"><span>My autoencoder</span><div class="track"><div class="fill" style="width:63%;background:var(--blue)"></div><div class="target" style="left:66%"></div></div><span class="v">0.60–0.65</span></div>
+      </div>
+      <p class="note">My reproduction of their model scores 0.60–0.65 depending on two details the paper leaves unclear (how the data was scaled, and how its alarm rule is read), against their 0.66. Farm C alone, 58 of the 95 datasets, scores 0.66. One run each so far.</p>
+    </div>
+    <div class="find">
+      <h3>The key finding: Farm A's labels hide most of its faults from the score</h3>
+      <p>The dataset authors marked the <b>14 days before every Farm A fault as "turbine down"</b>, from the fault logbook, not from what the turbine was doing. The score ignores "down" rows. So in <b>11 of Farm A's 12 faults, there is nothing left to score</b>, whatever the model does.</p>
+      <p>That is a data-quality problem changing a machine-learning result, which is exactly what this project is about. It also means the fair comparison with 0.66 needs Farms B and C, where most fault rows can be scored.</p>
+    </div>
+    <p style="font-size:14.5px;color:var(--sec)">Also found: the server holds the corrected version of the dataset (45 fault / 50 normal datasets), and the paper's alarm rule has an apparent typo that changes Farm A's score from 0.44 to 0.54 depending on how it is read.</p>
+  </section>
+
+  <section>
+    <div class="head"><span class="n">4</span><h2>The plan</h2></div>
+    <div class="steps">
+      <div class="step now"><b>1 · Reproduce</b><span>0.60–0.65 against 0.66: close; fix one version as the baseline</span></div><div class="arr">→</div>
+      <div class="step"><b>2 · Clean</b><span>remove the real errors, re-score</span></div><div class="arr">→</div>
+      <div class="step"><b>3 · Inject</b><span>plant known errors at 1, 5, 10 %, re-score</span></div><div class="arr">→</div>
+      <div class="step"><b>4 · Recover</b><span>does my toolkit find them and win the score back?</span></div><div class="arr">→</div>
+      <div class="step"><b>5 · Check fairly</b><span>tune on one farm, test on the others</span></div>
+    </div>
+    <div class="dates"><span><b>7 Dec</b> draft proposal + logbook</span><span><b>Dec</b> detection rules</span><span><b>Jan</b> experiments</span><span><b>1 Feb</b> proposal + literature review</span><span><b>26 Feb</b> computations end</span></div>
+  </section>
+
+  <section>
+    <div class="head"><span class="n">5</span><h2>What I need from you</h2></div>
+    <ol class="q">
+      <li>Is my definition of normal acceptable? <span>Status normal or idling, generating power, inside the usual range for its wind speed.</span></li>
+      <li>Keep reproducing the paper's autoencoder on all three farms, or switch to a simpler model? <span>The autoencoder is working; Farm C (957 sensor columns) will take hours to run.</span></li>
+      <li>Do you find the wiring explanation for 205 °C and 850 °C convincing? <span>It fits all the evidence, but no document confirms the ceiling value.</span></li>
+      <li>Should I email the dataset authors? <span>To ask which reading of their alarm rule their code uses, and how they scaled the data. Both change the score.</span></li>
+      <li>Farm A in depth with B and C as the main test, or all three equally?</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="head"><span class="n">↳</span><h2>If I only get one minute</h2></div>
+    <div class="script">
+      <p>"I've catalogued 20 real errors across the three farms, and I can now explain the 205-degree readings: a failed wire makes a resistance sensor read the top of its scale."</p>
+      <p>"I've built the CARE score and checked it against the paper's own numbers, and trained the paper's model on Farm A. It beats random, 0.44 against 0.40."</p>
+      <p>"The interesting part is why it can't get higher: the way Farm A's labels were made hides 11 of its 12 faults from the score. That's a data-quality issue changing an ML result, which is the whole point of the project."</p>
+      <p>"Across all three farms my reproduction scores 0.60 to 0.65 against their 0.66, so the baseline is in place. Next is cleaning, planting errors and measuring the change. I'd like your view on these five questions."</p>
+    </div>
+  </section>
+
+  <footer>Sources: CARE to Compare error catalogue (17 Nov), Farm A 205 °C analysis, reading list (16 Nov), notebooks <code>CARE Baseline/01_care_score.ipynb</code>, <code>02_autoencoder_farm_a.ipynb</code> and <code>03_all_farms.ipynb</code> (24 Nov). Full detail in the project guide and proposal planner pages.</footer>
+</div>

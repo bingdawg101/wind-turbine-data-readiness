@@ -1,0 +1,815 @@
+<title>SCADA Readiness Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a long single-column guide (story → data → findings → method → plan), with a contents bar and inline meanings beside every code. */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --ink:#18212b; --sec:#55606d; --line:#d7dde4;
+  --blue:#1f5f99; --blue-soft:#e3edf7; --orange:#c4621a; --orange-soft:#fbeee3;
+  --aqua:#1d7d74; --aqua-soft:#e1f2ef; --red:#b3362c; --red-soft:#f8e6e4;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --surface:#19212a; --ink:#e6ebf0; --sec:#9aa6b3; --line:#2c3743;
+  --blue:#7fb2e5; --blue-soft:#1b2c3e; --orange:#f0a066; --orange-soft:#33251a;
+  --aqua:#6cc7bb; --aqua-soft:#16302d; --red:#ef8a80; --red-soft:#352020; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --surface:#19212a; --ink:#e6ebf0; --sec:#9aa6b3; --line:#2c3743;
+  --blue:#7fb2e5; --blue-soft:#1b2c3e; --orange:#f0a066; --orange-soft:#33251a;
+  --aqua:#6cc7bb; --aqua-soft:#16302d; --red:#ef8a80; --red-soft:#352020; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding-block:32px 72px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-0.01em;line-height:1.25}
+h1{font-size:clamp(28px,4.4vw,40px);font-weight:800}
+h2{font-size:clamp(22px,3vw,27px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+h4{font-size:15.5px;font-weight:700}
+p{margin:0;max-width:72ch}
+a{color:var(--blue)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ul,ol{margin:0;padding-left:20px;display:grid;gap:5px}
+li{max-width:70ch}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+code{background:var(--blue-soft);color:var(--blue);padding:1px 5px;border-radius:3px;white-space:nowrap}
+/* meaning beside a code or term */
+.m{color:var(--sec);font-size:.92em}
+.m::before{content:"= ";font-family:var(--f-mono);font-size:.85em}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sec)}
+section{display:grid;gap:18px;margin-top:64px;scroll-margin-top:16px}
+.sechead{display:grid;gap:6px;border-top:2px solid var(--ink);padding-top:14px}
+.sechead .num{font-family:var(--f-mono);font-size:12.5px;color:var(--blue);letter-spacing:.06em}
+.lead{color:var(--sec);font-size:16px}
+.sub{display:grid;gap:12px;margin-top:8px}
+
+/* header */
+header{display:grid;gap:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:12.5px;color:var(--sec)}
+.howto{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font-size:14.5px}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+nav.toc a{font-family:var(--f-mono);font-size:12.5px;text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
+nav.toc a span{color:var(--blue);margin-right:4px}
+nav.toc a:hover{border-color:var(--blue)}
+
+/* generic blocks */
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:grid;gap:10px;min-width:0;align-content:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2>*,.grid3>*{min-width:0}
+.callout{border-radius:6px;padding:14px 16px;display:grid;gap:6px}
+.callout.blue{background:var(--blue-soft)} .callout.blue b.h{color:var(--blue)}
+.callout.orange{background:var(--orange-soft)} .callout.orange b.h{color:var(--orange)}
+.callout.aqua{background:var(--aqua-soft)} .callout.aqua b.h{color:var(--aqua)}
+.callout.red{background:var(--red-soft)} .callout.red b.h{color:var(--red)}
+b.h{font-family:var(--f-display);font-size:15px}
+.conf{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 7px;border-radius:3px;vertical-align:1px;white-space:nowrap}
+.conf.est{background:var(--aqua-soft);color:var(--aqua)}
+.conf.inf{background:var(--orange-soft);color:var(--orange)}
+.conf.unk{background:var(--red-soft);color:var(--red)}
+.lbl{font-family:var(--f-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--sec)}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:11.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--sec);background:var(--bg)}
+tr:last-child td{border-bottom:none}
+td.n{font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:13px}
+
+/* flow chain */
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.chain .s{flex:1 1 140px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:2px;min-width:0}
+.chain .s b{font-family:var(--f-display);font-size:14.5px;color:var(--blue)}
+.chain .s span{font-size:13px;color:var(--sec)}
+.chain .s.hot{border-color:var(--orange);background:var(--orange-soft)}
+.chain .s.hot b{color:var(--orange)}
+.chain .s.done{border-color:var(--aqua)}
+.chain .s.done b{color:var(--aqua)}
+.chain .a{align-self:center;color:var(--sec);font-family:var(--f-mono)}
+.keyrow{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--sec)}
+.keyrow i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+/* history timeline */
+.hist{display:grid;gap:0}
+.h-item{display:grid;grid-template-columns:96px 20px 1fr;gap:0 14px}
+.h-date{font-family:var(--f-mono);font-size:12.5px;color:var(--sec);text-align:right;padding-top:12px}
+.h-date b{display:block;color:var(--ink);font-weight:500}
+.h-rail{position:relative}
+.h-rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line)}
+.h-rail::after{content:"";position:absolute;left:50%;top:16px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--surface);border:2px solid var(--blue)}
+.h-item.meet .h-rail::after{background:var(--orange);border-color:var(--orange);border-radius:2px;transform:rotate(45deg)}
+.h-item.now .h-rail::after{background:var(--blue)}
+.h-body{padding-block:10px 14px;display:grid;gap:4px;min-width:0}
+.h-body p,.h-body li{font-size:14.5px}
+
+/* error cards */
+.errs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.err{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:15px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.err h4 .tag{font-family:var(--f-mono);font-size:11px;font-weight:500;color:var(--sec);margin-left:6px}
+.err dl{margin:0;display:grid;gap:6px}
+.err dt{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--sec)}
+.err dd{margin:0;font-size:14px}
+.err.notbad{border-style:dashed}
+
+/* diagrams */
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:600px;height:auto}
+.diagram text{font-family:var(--f-body)}
+.diagram .t-mono{font-family:var(--f-mono)}
+
+/* ladder */
+.ladder{display:grid;gap:8px}
+.rung{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.rung .n{font-family:var(--f-mono);font-size:14px;font-weight:500;height:40px;display:grid;place-items:center;border-radius:4px;color:var(--surface)}
+.rung:nth-child(1) .n{background:var(--blue)}
+.rung:nth-child(2) .n{background:color-mix(in srgb,var(--blue) 70%,var(--aqua))}
+.rung:nth-child(3) .n{background:color-mix(in srgb,var(--blue) 40%,var(--aqua))}
+.rung:nth-child(4) .n{background:var(--aqua)}
+.rung b{display:block;font-size:15px}
+.rung p{font-size:14px;color:var(--sec)}
+.rung .ex{font-size:13.5px;color:var(--ink);margin-top:4px}
+
+/* pipeline */
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.pipe .p{flex:1 1 120px;border-radius:6px;padding:10px 12px;background:var(--blue-soft);display:grid;gap:2px;min-width:0}
+.pipe .p b{font-family:var(--f-display);font-size:14px;color:var(--blue)}
+.pipe .p span{font-size:12.5px;color:var(--sec)}
+.pipe .p.me{background:var(--orange-soft)} .pipe .p.me b{color:var(--orange)}
+.pipe .p.out{background:var(--aqua-soft)} .pipe .p.out b{color:var(--aqua)}
+.pipe .a{align-self:center;color:var(--sec);font-family:var(--f-mono)}
+
+/* stage flow */
+.flow{display:grid;gap:0}
+.stage{display:grid;grid-template-columns:110px 28px 1fr;gap:0 14px}
+.when{padding-top:18px;text-align:right;font-family:var(--f-mono);font-size:12.5px;color:var(--sec)}
+.when b{display:block;color:var(--ink);font-size:13px;font-weight:500}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line)}
+.stage:first-child .rail::before{top:22px}
+.stage:last-child .rail::before{bottom:calc(100% - 26px)}
+.dot{position:absolute;left:50%;top:18px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--blue);color:var(--surface);font-family:var(--f-mono);font-size:12px;font-weight:500;display:grid;place-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-block:8px;display:grid;gap:12px;min-width:0}
+.card .q{font-size:15.5px;font-style:italic}
+.card .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+.card .grid>div{min-width:0}
+.card ul{font-size:14.5px}
+.done{border-left:3px solid var(--aqua);padding:6px 10px;background:var(--aqua-soft);border-radius:0 4px 4px 0;font-size:14px}
+.done b{color:var(--aqua)}
+.res{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:baseline;gap:6px;font-size:12.5px;padding:3px 9px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;line-height:1.4}
+a.chip:hover{border-color:var(--blue)}
+.chip i{font-style:normal;font-family:var(--f-mono);font-size:10.5px;font-weight:500;color:var(--sec)}
+.chip.p i{color:var(--blue)} .chip.d i{color:var(--aqua)} .chip.t i{color:var(--orange)}
+.flag{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 7px;border-radius:3px;background:var(--red-soft);color:var(--red);margin-left:6px;vertical-align:2px}
+.milestone{display:grid;grid-template-columns:110px 28px 1fr;gap:0 14px}
+.milestone .ms{margin-block:4px;padding:8px 14px;border:1px dashed var(--orange);border-radius:6px;color:var(--orange);font-family:var(--f-mono);font-size:12.5px}
+.milestone .rail .dot{background:var(--orange);width:14px;height:14px;margin-left:-7px;top:14px;transform:rotate(45deg);border-radius:2px}
+
+/* week strip */
+.strip-scroll{overflow-x:auto}
+.strip,.bars{display:grid;grid-template-columns:repeat(9,minmax(86px,1fr));gap:4px;min-width:780px}
+.strip{font-family:var(--f-mono);font-size:11.5px}
+.wk{border-top:3px solid var(--blue);background:var(--surface);padding:6px 8px;color:var(--sec)}
+.wk b{display:block;color:var(--ink);font-weight:500}
+.wk.brk{background:transparent;border:1px dashed var(--line);border-top:3px dashed var(--line)}
+.wk .dl{display:block;margin-top:4px;color:var(--orange);font-weight:500}
+.bars{margin-top:6px}
+.bar{font-family:var(--f-mono);font-size:11px;padding:3px 8px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--blue-soft);color:var(--blue)}
+.bar.alt{background:var(--aqua-soft);color:var(--aqua)}
+.bar.w{background:var(--orange-soft);color:var(--orange)}
+
+/* literature */
+.lit{display:grid;gap:12px}
+.litgroup{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:8px}
+.litgroup ul{font-size:14px;gap:7px}
+.litgroup li b{font-weight:600}
+
+.angles{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.angle{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:8px;align-content:start;min-width:0}
+.angle p{font-size:14px}
+.angle .tag{font-family:var(--f-mono);font-size:11px;color:var(--aqua)}
+
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px}
+.gloss div{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
+.gloss b{font-family:var(--f-mono);font-size:13px;font-weight:500;color:var(--blue);display:block}
+
+.qs{display:grid;gap:10px;padding-left:24px}
+.qs li::marker{font-family:var(--f-mono);color:var(--blue)}
+footer{margin-top:56px;font-size:12.5px;color:var(--sec);border-top:1px solid var(--line);padding-top:14px}
+
+@media (max-width:760px){
+  .grid2,.grid3,.card .grid{grid-template-columns:1fr}
+  .stage,.milestone{grid-template-columns:22px 1fr;gap:0 10px}
+  .when{grid-column:2;text-align:left;padding-top:14px}
+  .rail{grid-row:1 / span 2;grid-column:1}
+  .card,.milestone .ms{grid-column:2}
+  .milestone .when{display:none}
+  .dot{top:14px}
+  .h-item{grid-template-columns:20px 1fr;gap:0 10px}
+  .h-date{grid-column:2;text-align:left;padding-top:10px}
+  .h-rail{grid-row:1 / span 2;grid-column:1}
+  .h-body{grid-column:2;padding-top:2px}
+  .chain .a,.pipe .a{display:none}
+}
+@media print{body{background:#fff}.box,.err,.card,.rung,.angle{break-inside:avoid}nav.toc{display:none}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">ENGI 4093 · Project 77 · Wind Turbine Data Readiness for AI</div>
+  <h1>Project guide and plan: where I am, what it means, what comes next</h1>
+  <div class="meta">
+    <span>Ben Bingham · supervisor Dr Peter Matthews</span>
+    <span>Written for Meeting 3, 25 Nov 2026</span>
+    <span>Plan runs 25 Nov 2026 – 31 Jan 2027</span>
+  </div>
+  <div class="howto">
+    <b>How to use this page.</b> It reads top to bottom as one story: what the project is, what data it uses, what I have found, how I know the errors are errors, what I will do with them, and the plan for the next eight weeks. Project codes and technical words stay in, because they appear in my notebooks and the dissertation, but each one has its plain meaning straight after it in grey, like this: <code>status 0</code> <span class="m">the turbine was logged as running normally</span>. A full glossary is at the bottom.
+  </div>
+  <nav class="toc" aria-label="Contents">
+    <a href="#story"><span>1</span>The project</a>
+    <a href="#data"><span>2</span>The data</a>
+    <a href="#history"><span>3</span>What I have done</a>
+    <a href="#findings"><span>4</span>What I found</a>
+    <a href="#ceiling"><span>5</span>Why 205 °C happens</a>
+    <a href="#normal"><span>6</span>Defining normal</a>
+    <a href="#justify"><span>7</span>Proving an error</a>
+    <a href="#treat"><span>8</span>Handling errors</a>
+    <a href="#ml"><span>9</span>Getting data to the model</a>
+    <a href="#lit"><span>10</span>Literature</a>
+    <a href="#plan"><span>11</span>8-week plan</a>
+    <a href="#new"><span>12</span>New directions</a>
+    <a href="#questions"><span>13</span>Questions</a>
+    <a href="#glossary"><span>14</span>Glossary</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section id="story">
+  <div class="sechead"><span class="num">1 · THE PROJECT IN PLAIN WORDS</span><h2>What I am trying to do, and why it matters</h2></div>
+  <p>Every modern wind turbine logs its own sensors through a <b>SCADA</b> system <span class="m">Supervisory Control And Data Acquisition: the turbine’s built-in monitoring and logging computer</span>. It stores one row every 10 minutes: wind speed, power, rotor speed, and dozens of temperatures around the gearbox, generator and electrics.</p>
+  <p>Operators train machine-learning models on this data to spot faults weeks before a part breaks. The usual model is a <b>normal behaviour model (NBM)</b> <span class="m">a model that learns what healthy readings look like, then raises an alarm when real readings drift away from its prediction</span>.</p>
+  <p>The weak point: if the training data contains sensor errors (a broken thermometer, a frozen wind gauge, a gap filled with zeros), the model learns those errors as “normal”. It can then miss real faults or raise false alarms. Most published work cleans data quietly and never reports how much the cleaning mattered.</p>
+  <div class="callout blue"><b class="h">The project’s question</b><p>Which real sensor errors are in public wind turbine data, how can I detect them and prove they are errors, and how much do they change a fault-detection model’s results, before and after cleaning?</p></div>
+  <div class="chain" aria-label="Project chain">
+    <div class="s done"><b>Explore the data</b><span>learn what is there</span></div><div class="a">→</div>
+    <div class="s done"><b>Catalogue errors</b><span>list what looks wrong</span></div><div class="a">→</div>
+    <div class="s hot"><b>Define normal</b><span>what healthy looks like</span></div><div class="a">→</div>
+    <div class="s"><b>Detect + prove</b><span>rules, evidence for each</span></div><div class="a">→</div>
+    <div class="s"><b>Handle errors</b><span>drop, mask, repair or leave</span></div><div class="a">→</div>
+    <div class="s"><b>Measure impact</b><span>does fault detection change?</span></div>
+  </div>
+  <div class="keyrow"><span><i style="background:var(--aqua)"></i>done</span><span><i style="background:var(--orange)"></i>doing now</span><span><i style="background:var(--blue)"></i>next</span></div>
+  <p class="m" style="font-size:14px">Agreed in Meeting 1 (19 Oct): this is <b>Option B</b> <span class="m">error-detection toolkit + planting known errors + measuring the effect on ML fault detection</span>, and the focus is faults in the signals themselves (such as frozen sensors), not file-formatting problems.</p>
+</section>
+
+<!-- 2 -->
+<section id="data">
+  <div class="sechead"><span class="num">2 · THE DATA</span><h2>CARE to Compare: what it contains</h2></div>
+  <p><b>CARE to Compare</b> <span class="m">a public dataset from Fraunhofer IEE (Gück et al. 2024) made so researchers can compare fault-detection methods on the same data</span> is my main dataset. It lives on the project’s SQL database as tables such as <code>WFA_scada</code> <span class="m">Wind Farm A sensor readings</span>, <code>WFA_event_info</code> <span class="m">the list of labelled faults</span> and <code>WFA_feature_description</code> <span class="m">what each anonymised sensor number means</span>.</p>
+
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Farm</th><th>Where</th><th>Turbines</th><th>Datasets <span style="text-transform:none">(fault / normal)</span></th><th>Columns</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>A</b></td><td>Onshore, Portugal. Taken from EDP’s open data <span class="m">EDP: the Portuguese energy company that published the raw data and a failure log</span></td><td class="n">5</td><td class="n">22 (12 / 10)</td><td class="n">86</td><td>Best understood. Temperatures stored in whole degrees.</td></tr>
+      <tr><td><b>B</b></td><td>Offshore, Germany</td><td class="n">9</td><td class="n">15 (6 / 9)</td><td class="n">257</td><td>Authors say use averages only. Gaps filled with 0.</td></tr>
+      <tr><td><b>C</b></td><td>Offshore, Germany</td><td class="n">22</td><td class="n">58 (27 / 31)</td><td class="n">957</td><td>Largest. Gaps filled with 0. Some timestamps disagree.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="m" style="font-size:13.5px">Farm A fault/normal split is from my own count of the event table (session 003). The paper says 11 / 11, and the dataset page has changed the totals after label corrections, so I still need to confirm which version the server holds.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h4>How one “dataset” is built</h4>
+      <p style="font-size:14.5px">Each dataset is about <b>one year of training rows</b> <span class="m">data the model learns from</span> followed by a <b>prediction window</b> of 4–98 days <span class="m">data the model is tested on, which may contain a fault</span>. The column <code>train_test</code> says which is which.</p>
+      <p style="font-size:14.5px">Datasets for the same turbine overlap in time, which is why the raw tables first looked full of duplicates (session 003). Splitting on the <code>id</code> <span class="m">row counter that restarts for each dataset</span> separates them. All 95 datasets match exactly one labelled event.</p>
+      <p style="font-size:14.5px">Farm A turbines have two names: EDP names (<code>T06</code>, <code>T07</code>, <code>T09</code> …) and dataset numbers (<code>asset 21</code>, <code>asset 0</code>, <code>asset 10</code> …). T06 = asset 21, T07 = asset 0, T09 = asset 10.</p>
+    </div>
+    <div class="box">
+      <h4>Status codes: <code>status_type_id</code> <span class="m" style="font-family:var(--f-body);font-weight:400">what state the turbine was logged in</span></h4>
+      <ul style="font-size:14.5px">
+        <li><code>0</code> <span class="m">normal operation</span></li>
+        <li><code>1</code> <span class="m">derated: deliberately running at reduced power</span></li>
+        <li><code>2</code> <span class="m">idling: spinning slowly or waiting for wind</span></li>
+        <li><code>3</code> <span class="m">service: maintenance visit</span></li>
+        <li><code>4</code> <span class="m">down: stopped by a fault or other reason</span></li>
+        <li><code>5</code> <span class="m">other</span></li>
+      </ul>
+      <p style="font-size:14px">Only 0 and 2 count as “normal” for training. <b>Catch:</b> in Farm A these codes were not logged live. The authors made them up from the failure log: 14 days before each fault set to 4, 3 days after set to 3.</p>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>How a fault-detection model is judged: the CARE score</h3>
+    <p>The dataset comes with its own score, so results from different people can be compared. It runs from 0 to 1. The authors’ <b>autoencoder</b> <span class="m">a neural network that squeezes the readings down and rebuilds them; a bad rebuild means something unusual</span> scored <b>0.66</b>. Random guessing scores 0.5.</p>
+    <div class="grid2">
+      <div class="box" style="gap:6px"><h4>C · Coverage</h4><p style="font-size:14px">How many fault rows it catches, weighted to punish false alarms more than misses. Uses <code>F<sub>β</sub>, β = 0.5</code> <span class="m">a score combining hits and false alarms, leaning towards fewer false alarms</span>.</p></div>
+      <div class="box" style="gap:6px"><h4>A · Accuracy</h4><p style="font-size:14px">On the normal-only datasets, how well it stays quiet. Counts double in the final score.</p></div>
+      <div class="box" style="gap:6px"><h4>R · Reliability</h4><p style="font-size:14px">Does it raise a proper alarm for each fault event? An alarm needs a run of detections worth about 12 hours (72 ten-minute rows).</p></div>
+      <div class="box" style="gap:6px"><h4>E · Earliness</h4><p style="font-size:14px">Detections in the first half of the fault window earn full credit, falling to zero by the end. Early warning is the point.</p></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>How a normal behaviour model works</h3>
+    <div class="pipe" aria-label="Normal behaviour model">
+      <div class="p"><b>Inputs</b><span>wind speed, power, outside temperature, other sensors</span></div><div class="a">→</div>
+      <div class="p"><b>Model</b><span>trained only on healthy rows</span></div><div class="a">→</div>
+      <div class="p"><b>Prediction</b><span>what each sensor should read now</span></div><div class="a">→</div>
+      <div class="p me"><b>Residual</b><span>actual minus predicted: the gap</span></div><div class="a">→</div>
+      <div class="p out"><b>Alarm</b><span>gap stays large for long enough</span></div>
+    </div>
+    <p style="font-size:14.5px">This is why bad training data matters: if the healthy rows include a bearing reading 205 °C, the model learns that 205 °C can be normal.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="history">
+  <div class="sechead"><span class="num">3 · WHAT I HAVE DONE SO FAR</span><h2>The story from October to now</h2></div>
+  <div class="hist">
+    <div class="h-item"><div class="h-date"><b>16 Oct</b>Session 001</div><div class="h-rail"></div><div class="h-body"><h4>Set-up and concept</h4><p>Read the brief, module documents and database. Proposed Option B. Logged decisions <code>D-001</code> to <code>D-003</code> <span class="m">decision log entries: do detection plus ML impact; validate by planting known errors; CARE to Compare as main data</span>.</p></div></div>
+    <div class="h-item meet"><div class="h-date"><b>19 Oct</b>Meeting 1</div><div class="h-rail"></div><div class="h-body"><h4>Supervisor meeting 1</h4><ul><li>Focus on signal faults (frozen sensors), not formatting.</li><li>Define a baseline of normal behaviour first.</li><li>Test each check across the full range of wind speeds.</li><li>Open question: how will I know how well I have done?</li><li>Think about the ethics of getting it wrong.</li></ul></div></div>
+    <div class="h-item"><div class="h-date"><b>19 Oct</b>Session 002</div><div class="h-rail"></div><div class="h-body"><h4>Risk assessment</h4><p>Drafted the F2 risk assessment and hazards for the Task 1 compliance pack (deadline 9 Nov).</p></div></div>
+    <div class="h-item"><div class="h-date"><b>28 Oct</b>Session 003</div><div class="h-rail"></div><div class="h-body"><h4>First look at Farm A, turbine asset 0</h4><ul><li>The 177,866 “duplicate” timestamps are overlapping datasets, not errors.</li><li>Coverage is high: 0.45–0.82% of time missing per dataset, longest gap 13 hours.</li><li>Power is stored as a fraction, not kW (later found: divided by 2050).</li></ul></div></div>
+    <div class="h-item"><div class="h-date"><b>3 Nov</b>Session 004</div><div class="h-rail"></div><div class="h-body"><h4>All three farms: seven findings</h4><ul>
+      <li>Real stuck sensors pass the status filter: T06 (asset 21) wind speed stuck at 0.4 m/s for 12 hours while other turbines read about 4 m/s.</li>
+      <li>A simple “same value for 6 hours = frozen” rule flags many healthy signals, so one threshold cannot fit every sensor.</li>
+      <li>Some sensors check each other: wind direction minus relative direction equals nacelle direction in 99.8% of rows.</li>
+      <li>Training rows are not all healthy: in Farm A, 11 of 22 datasets contain another dataset’s fault inside their training year.</li>
+      <li>Two Farm A datasets (events 40 and 71) are stamped exactly 24 hours late.</li>
+      <li>Farm A status codes nearly give away the fault label, so status must not be a model input.</li>
+      <li>An evidence notebook recalculated all 148 numbers quoted in the logbook.</li></ul></div></div>
+    <div class="h-item meet"><div class="h-date"><b>10 Nov</b>Meeting 2</div><div class="h-rail"></div><div class="h-body"><h4>Supervisor meeting 2</h4><p>Presented the findings and figures. Literature review introduced. <i>(Logbook entry still to write.)</i></p></div></div>
+    <div class="h-item"><div class="h-date"><b>16 Nov</b>Reading</div><div class="h-rail"></div><div class="h-body"><h4>Reading list and CARE paper notes</h4><p>About 30 papers found and checked against Crossref or arXiv, sorted into five groups, with BibTeX. Detailed notes on the CARE paper and score.</p></div></div>
+    <div class="h-item"><div class="h-date"><b>17 Nov</b>Analysis</div><div class="h-rail"></div><div class="h-body"><h4>Error catalogue and the 205 °C investigation</h4><ul>
+      <li>Notebooks <code>01</code> <span class="m">impossible temperatures</span>, <code>02</code> <span class="m">stuck wind readings</span>, <code>03</code> <span class="m">status normal but no power</span>.</li>
+      <li>Temperature frequency pages for all three farms: piles of single values at impossible temperatures.</li>
+      <li>Error catalogue: 20 entries across Farms A, B and C.</li>
+      <li>205 °C investigation: what it lines up with, and the wiring explanation (section 5).</li></ul></div></div>
+    <div class="h-item now"><div class="h-date"><b>25 Nov</b>Meeting 3</div><div class="h-rail"></div><div class="h-body"><h4>Now: defining normal</h4><p>Next: turn the catalogue into detection rules, prove them, and measure their effect on the model.</p></div></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="findings">
+  <div class="sechead"><span class="num">4 · WHAT I FOUND</span><h2>The errors, grouped by type</h2></div>
+  <p>The catalogue has 20 entries. They fall into six families. Each cause has a confidence level: <span class="conf est">established</span> <span class="m">shown directly in the data or documented</span> · <span class="conf inf">inferred</span> <span class="m">best explanation, others still possible</span> · <span class="conf unk">unknown</span>.</p>
+  <p style="font-size:14.5px">“Reaches training?” asks whether the bad rows are at <code>status 0</code> or <code>2</code>, because those are the rows a model learns from. A count is not an effect: the effect still has to be measured with the model.</p>
+
+  <div class="errs">
+    <div class="err">
+      <h4>A · Stuck at the top of the scale <span class="tag">catalogue 1, 2, 10, 14–16</span></h4>
+      <dl>
+        <dt>What it looks like</dt><dd>A temperature jumps to an impossible value and sits there: <b>205 °C</b> in Farm A (six generator sensors), <b>850 °C</b> on 13 sensors in Farm C, <b>2119.2</b> and <b>3005.5</b> on Farm C motor sensors for months, <b>190 °C</b> in Farm B max columns.</dd>
+        <dt>Size</dt><dd>Farm A: 956 rows (0.24%). Farm C: up to 99.7% of one turbine’s record on one sensor.</dd>
+        <dt>Cause</dt><dd><span class="conf inf">inferred</span> A wiring fault makes the sensor’s resistance very high, so it reads the highest value it can. See section 5.</dd>
+        <dt>Reaches training?</dt><dd>Farm A: 105 rows at status 0. Farm C: about 85–93% of the long stretches are at normal status.</dd>
+      </dl>
+    </div>
+    <div class="err">
+      <h4>B · Stuck at the bottom of the scale <span class="tag">catalogue 11, 12, 17</span></h4>
+      <dl>
+        <dt>What it looks like</dt><dd><b>−273.2 °C</b> <span class="m">absolute zero, impossible</span> on seven Farm B channels at one moment; about 200 readings near <b>−87.5 °C</b> on Farm B rotor bearings; <b>−3276.7</b> on several Farm C channels.</dd>
+        <dt>Cause</dt><dd><span class="conf unk">unknown</span> −3276.7 may be the smallest number a 16-bit store can hold, divided by 10 (unverified). A short circuit would read very cold (untested).</dd>
+        <dt>Reaches training?</dt><dd>Small counts. Not yet measured.</dd>
+      </dl>
+    </div>
+    <div class="err">
+      <h4>C · Frozen readings <span class="tag">catalogue 3</span></h4>
+      <dl>
+        <dt>What it looks like</dt><dd>T06 (asset 21) wind speed fixed at 0.4 m/s with <b>std = 0</b> <span class="m">standard deviation zero: the value did not change at all inside the 10 minutes</span>, while the other turbines read about 4 m/s.</dd>
+        <dt>Size</dt><dd>103 of Farm A’s 147 zero-variation wind rows are on T06.</dd>
+        <dt>Cause</dt><dd><span class="conf inf">inferred</span> Data or communication fault in the nacelle <span class="m">the housing on top of the tower</span>, at the same time as the 205 °C readings.</dd>
+        <dt>Reaches training?</dt><dd>Yes, some rows are status 0.</dd>
+      </dl>
+    </div>
+    <div class="err">
+      <h4>D · Gaps and fake zeros <span class="tag">catalogue 4, 19</span></h4>
+      <dl>
+        <dt>What it looks like</dt><dd>Farms B and C: missing values were <b>replaced with 0</b> by the dataset authors, so a run of zeros is a gap, not a reading. Farm A: whole rows missing (91% of rows in one T06 outage); 12-hour site-wide gaps on 5 and 6 July 2023.</dd>
+        <dt>Cause</dt><dd><span class="conf est">established</span> zero-filling is documented. <span class="conf inf">inferred</span> logging gaps for missing rows.</dd>
+        <dt>Reaches training?</dt><dd>Zeros do, unless filtered. Missing rows do not.</dd>
+      </dl>
+    </div>
+    <div class="err">
+      <h4>E · Wrong labels and wrong status <span class="tag">catalogue 5, 6, 7</span></h4>
+      <dl>
+        <dt>What it looks like</dt><dd>Farm A status built from the failure log (fixed 14 days / 3 days). <b>4,715 rows</b> at status 0 with almost no power in wind of 5 m/s or more. Training years that contain another dataset’s fault. Events 40 and 71 stamped 24 hours late.</dd>
+        <dt>Cause</dt><dd><span class="conf est">established</span> for the status rule and the 24-hour shift. <span class="conf unk">unknown</span> for the no-power rows.</dd>
+        <dt>Reaches training?</dt><dd>Yes. Status decides which rows count as normal, so label errors go straight into training.</dd>
+      </dl>
+    </div>
+    <div class="err notbad">
+      <h4>F · Looks wrong but probably isn’t <span class="tag">catalogue 9, 18, session 004</span></h4>
+      <dl>
+        <dt>What it looks like</dt><dd>Signals that stay constant for hours: pitch angle when idle below 3 m/s, rotor speed held at its limit above 13 m/s, grid frequency with only six possible values, temperatures stored in 1 °C steps. Farm C piles at about 13.9 °C, which may be a controller setting <span class="m">setpoint: a target value the controller holds</span>.</dd>
+        <dt>Why it matters</dt><dd>A careless frozen-sensor rule flags these as errors. Rules must depend on the sensor’s resolution and what the turbine is doing.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="callout orange"><b class="h">Also documented by the authors</b><p style="font-size:14.5px">Impossible <code>min</code>/<code>max</code>/<code>std</code> columns <span class="m">the minimum, maximum and spread stored alongside each 10-minute average</span>: spread larger than the maximum, minimum above the average. Pitch angle wraps between 0° and 360°. In Farm B, use averages only. <span class="conf est">established</span></p></div>
+</section>
+
+<!-- 5 -->
+<section id="ceiling">
+  <div class="sechead"><span class="num">5 · THE KEY FINDING</span><h2>Why sensors read impossibly high: the wiring explanation</h2></div>
+  <p class="lead">This answers the question I kept coming back to: is 205 °C a real upper limit the bearing reached, or an error? It is both. 205 °C is the highest value the measurement can report, and a sensor only reaches that value when its wiring has failed.</p>
+
+  <div class="grid2">
+    <div class="box">
+      <h4>How a turbine measures temperature</h4>
+      <p style="font-size:14.5px">Bearing and winding temperatures are measured with resistance sensors, such as a <b>Pt100</b> <span class="m">a platinum wire whose electrical resistance is 100 Ω at 0 °C and rises by about 0.385 Ω for every 1 °C</span> or a <b>KTY84</b> <span class="m">a silicon sensor that works the same way; Farm C names it in its sensor list</span>.</p>
+      <p style="font-size:14.5px">The controller never measures temperature directly. It measures <b>resistance</b> through the wires and converts it: more resistance means hotter.</p>
+    </div>
+    <div class="box">
+      <h4>What goes wrong</h4>
+      <p style="font-size:14.5px">Anything in the wiring that adds resistance is read as heat. Vibration, rubbing, a loose terminal or corrosion adds resistance, so the reading creeps up or flickers. A fully broken wire (an <b>open circuit</b> <span class="m">no path for current, so resistance is effectively infinite</span>) sends the reading to the top of the scale, where it stays.</p>
+      <p style="font-size:14.5px">The top of the scale is a property of the equipment, which explains why the same exact number repeats across several sensors.</p>
+    </div>
+  </div>
+
+  <div class="diagram" role="img" aria-label="Three wiring states: healthy reads 28 °C, loose or worn wiring reads high and flickers, broken wiring reads the 205 °C ceiling">
+    <svg viewBox="0 0 720 230">
+      <!-- panel titles -->
+      <g font-size="14" font-weight="700" fill="var(--ink)">
+        <text x="20" y="24">Healthy wiring</text>
+        <text x="260" y="24">Loose or worn wiring</text>
+        <text x="500" y="24">Broken wire (open circuit)</text>
+      </g>
+      <!-- Panel 1 -->
+      <rect x="20" y="50" width="70" height="60" rx="5" fill="var(--blue-soft)" stroke="var(--blue)"/>
+      <text x="55" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="var(--blue)">Sensor</text>
+      <text x="55" y="94" text-anchor="middle" font-size="11" fill="var(--blue)" class="t-mono">Pt100</text>
+      <path d="M90 66 H150 M90 94 H150" stroke="var(--ink)" stroke-width="2"/>
+      <rect x="150" y="50" width="70" height="60" rx="5" fill="var(--surface)" stroke="var(--sec)"/>
+      <text x="185" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Controller</text>
+      <text x="185" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="var(--aqua)" class="t-mono">28 °C</text>
+      <text x="20" y="140" font-size="12" fill="var(--sec)">Resistance is the sensor only.</text>
+      <text x="20" y="157" font-size="12" fill="var(--sec)">Reading is the true temperature.</text>
+      <text x="20" y="200" font-size="12" font-weight="600" fill="var(--aqua)">Keep</text>
+
+      <!-- Panel 2 -->
+      <rect x="260" y="50" width="70" height="60" rx="5" fill="var(--blue-soft)" stroke="var(--blue)"/>
+      <text x="295" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="var(--blue)">Sensor</text>
+      <text x="295" y="94" text-anchor="middle" font-size="11" fill="var(--blue)" class="t-mono">Pt100</text>
+      <path d="M330 66 H345 l5 -7 l7 14 l7 -14 l7 14 l7 -14 l5 7 H390" stroke="var(--orange)" stroke-width="2" fill="none"/>
+      <path d="M330 94 H390" stroke="var(--ink)" stroke-width="2"/>
+      <text x="360" y="46" text-anchor="middle" font-size="10.5" fill="var(--orange)">+ extra resistance</text>
+      <rect x="390" y="50" width="70" height="60" rx="5" fill="var(--surface)" stroke="var(--sec)"/>
+      <text x="425" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Controller</text>
+      <text x="425" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="var(--orange)" class="t-mono">150 °C?</text>
+      <text x="260" y="140" font-size="12" fill="var(--sec)">Vibration or a loose terminal adds</text>
+      <text x="260" y="157" font-size="12" fill="var(--sec)">resistance: reads too hot, flickers.</text>
+      <text x="260" y="174" font-size="12" fill="var(--sec)">e.g. T06 stator phase 2 at 150 °C</text>
+      <text x="260" y="191" font-size="12" fill="var(--sec)">while its siblings read 60–90 °C.</text>
+      <text x="260" y="214" font-size="12" font-weight="600" fill="var(--orange)">Flag: hard to catch by value alone</text>
+
+      <!-- Panel 3 -->
+      <rect x="500" y="50" width="70" height="60" rx="5" fill="var(--blue-soft)" stroke="var(--blue)"/>
+      <text x="535" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="var(--blue)">Sensor</text>
+      <text x="535" y="94" text-anchor="middle" font-size="11" fill="var(--blue)" class="t-mono">Pt100</text>
+      <path d="M570 66 H592 M610 66 H630" stroke="var(--ink)" stroke-width="2"/>
+      <path d="M592 58 L598 74 M604 58 L610 74" stroke="var(--red)" stroke-width="2"/>
+      <path d="M570 94 H630" stroke="var(--ink)" stroke-width="2"/>
+      <rect x="630" y="50" width="76" height="60" rx="5" fill="var(--surface)" stroke="var(--sec)"/>
+      <text x="668" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">Controller</text>
+      <text x="668" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="var(--red)" class="t-mono">205 °C</text>
+      <text x="500" y="140" font-size="12" fill="var(--sec)">No current path: resistance looks</text>
+      <text x="500" y="157" font-size="12" fill="var(--sec)">infinite, so the reading pins to the</text>
+      <text x="500" y="174" font-size="12" fill="var(--sec)">top of the scale and stays flat.</text>
+      <text x="500" y="191" font-size="12" fill="var(--sec)">Farm A 205 °C · Farm C 850 °C</text>
+      <text x="500" y="214" font-size="12" font-weight="600" fill="var(--red)">Treat as “no reading”</text>
+    </svg>
+  </div>
+
+  <div class="sub">
+    <h3>Why the evidence fits a wiring fault</h3>
+    <div class="tbl-scroll"><table>
+      <thead><tr><th>What the data shows</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td>Goes from about 28 °C to 205 °C in one 10-minute row, in 7 of 7 clean episodes, then stays flat for up to 4 days.</td><td>No bearing heats by 177 °C in ten minutes, least of all when stopped. This is a change in the measurement, not the machine.</td></tr>
+        <tr><td>The sibling sensor <span class="m">the matching sensor on the same component, e.g. the other generator bearing</span> stays normal.</td><td>The machine is not hot. Only one measuring circuit has changed.</td></tr>
+        <tr><td>955 of 956 rows happen while the generator is stopped. 0 of 271,928 generating rows. None in the first 8 hours of a stop.</td><td>Fits sensors being disturbed or disconnected during long stops and repairs.</td></tr>
+        <tr><td>The bearing-only episodes fall in the outages around EDP’s logged bearing work: T07 bearings damaged 20 Aug 2017, T09 bearings replaced 25 Jan 2017.</td><td>Repair work on a bearing is exactly when its sensor wiring is handled, unplugged or damaged.</td></tr>
+        <tr><td>T06 stator phase 2 reads 150 °C or more on and off for 10 weeks while its siblings read 60–90 °C, before the all-sensor episodes.</td><td>Looks like a loose contact getting worse: the flicker stage before full failure.</td></tr>
+        <tr><td>850 °C on 13 different Farm C sensors.</td><td>850 °C is the standard top of the Pt100 range, so the same mechanism appears in a second farm.</td></tr>
+        <tr><td>No other column steps up or down when 205 starts or stops.</td><td>The turbine itself does not change, which supports a sensor-side cause.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="grid2">
+    <div class="callout aqua"><b class="h">What I can now say confidently</b>
+      <ul style="font-size:14.5px"><li>205 °C is not a real temperature. It is the measurement’s ceiling.</li><li>Reaching the ceiling means the circuit failed, so it is a <b>sensor error</b>, not a machine fault.</li><li>It should be treated as a missing reading, never as a very hot bearing.</li></ul></div>
+    <div class="callout orange"><b class="h">What is still not proven</b>
+      <ul style="font-size:14.5px"><li>No document names 205 as Farm A’s ceiling or reserved code. One idea (an 8-bit store minus 50: 255 − 50 = 205) fits but has no source.</li><li>Only 6 independent outages, so every test is exploratory.</li><li>T06’s all-sensor episodes (2016) may be a wider data fault in the nacelle, not one wire.</li><li>To do: ask the CARE authors and EDP.</li></ul></div>
+  </div>
+  <div class="callout red"><b class="h">Why a simple “delete 205” rule is not enough</b><p style="font-size:14.5px">An exact-205 rule misses <b>42 readings of 150 °C or more</b> taken while stopped (the flicker stage and part-window averages). But a plain “over 150 °C” rule would wrongly remove two <b>real</b> 150 °C stator readings at full load on T09 and T01. The rule has to know what the turbine is doing: high and stopped is suspicious, high at full power can be real.</p></div>
+</section>
+
+<!-- 6 -->
+<section id="normal">
+  <div class="sechead"><span class="num">6 · CURRENT TASK</span><h2>Defining normal, step by step</h2></div>
+  <p>Meeting 1 asked for a baseline of normal behaviour before judging anything as an error. “Normal” cannot be one fixed range per sensor, because a bearing at 60 °C is normal at full power and odd in calm weather. So normal is defined <b>per sensor and per operating condition</b>.</p>
+  <ol>
+    <li><b>Keep only healthy operating rows.</b> <code>status 0</code> or <code>2</code>, outside any labelled fault window, and generating power. In Farm A, also drop rows at status 0 with no power in wind of 5 m/s or more, because Farm A status is not trustworthy.</li>
+    <li><b>Split by wind speed into 1 m/s bins</b> <span class="m">groups: 3–4 m/s, 4–5 m/s, and so on</span>. Wind speed sets how hard the turbine works.</li>
+    <li><b>For each sensor and bin, record the median and the 1st–99th percentile band</b> <span class="m">median: the middle value; the band holds 98% of readings and ignores the extreme 1% at each end</span>.</li>
+    <li><b>Draw the power curve envelope</b> <span class="m">the expected range of power output at each wind speed</span>, so rows producing far too little power can be spotted.</li>
+    <li><b>Record each sensor’s resolution and behaviour when idle</b>, so a frozen check does not flag signals that are constant for good reasons (family F above).</li>
+    <li><b>Do Farm A first</b>, then reuse the same code on Farms B and C.</li>
+  </ol>
+  <div class="done"><b>Done when:</b> one figure per key sensor showing its normal band across wind speed, and a one-paragraph definition of normal I can put in the Task 2 draft.</div>
+</section>
+
+<!-- 7 -->
+<section id="justify">
+  <div class="sechead"><span class="num">7 · PROVING AN ERROR</span><h2>How I justify that a reading is an error</h2></div>
+  <p>Not every odd reading is an error, and calling a real fault an “error” would delete exactly what the model should find. So each flag gets an evidence level. The higher the rung, the stronger the claim. The dissertation can report how many flags reached each rung.</p>
+  <div class="ladder">
+    <div class="rung"><div class="n">1</div><div><b>Physically impossible</b><p>The value cannot happen in the real machine.</p><p class="ex">205 °C ten minutes after 28 °C on a stopped turbine. −273.2 °C (absolute zero). A spread larger than the maximum.</p></div></div>
+    <div class="rung"><div class="n">2</div><div><b>Contradicts other sensors</b><p>Sensors that should agree do not.</p><p class="ex">One stator phase at 150 °C while the other two read 60–90 °C. Status 0 with no power in strong wind. Wind speed frozen while power changes. Wind direction minus relative direction no longer equal to nacelle direction.</p></div></div>
+    <div class="rung"><div class="n">3</div><div><b>Outside the normal envelope</b><p>Far outside the band from section 6 for its wind-speed bin.</p><p class="ex">On its own this is not proof: it could be an error, or the early sign of a real fault. Needs a rung 2 or rung 4 check too.</p></div></div>
+    <div class="rung"><div class="n">4</div><div><b>Confirmed by an outside record or known mechanism</b><p>Something outside the data explains it.</p><p class="ex">EDP failure log (T07 and T09 bearing work). The authors’ documented zero-filling. The wiring explanation in section 5. Matching the top of a sensor’s known range (850 °C for Pt100).</p></div></div>
+  </div>
+  <div class="callout orange"><b class="h">The trap: error or early warning?</b><p style="font-size:14.5px">In Farm A, 61.5% of the rows flagged near 205 °C sit inside labelled fault windows, against 4.4% in the comparison group (17 Nov test; confirm the comparison group before quoting). Some “errors” arrive with faults. Cleaning them blindly could remove the signal the model is meant to detect. This is the “what if I get it wrong?” ethics point from Meeting 1.</p></div>
+</section>
+
+<!-- 8 -->
+<section id="treat">
+  <div class="sechead"><span class="num">8 · HANDLING ERRORS</span><h2>What to do with a flagged value</h2></div>
+  <p>There are four sensible options. I do not have to know the right one in advance: <b>trying each one and comparing the CARE scores is the experiment</b>.</p>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Treatment</th><th>What it means</th><th>Good</th><th>Bad</th><th>Suits</th></tr></thead>
+    <tbody>
+      <tr><td><b>Drop the row</b></td><td>Remove the whole 10-minute row from training.</td><td>Simple. What the CARE baseline already does with its status filter.</td><td>Throws away every good sensor in that row too.</td><td>Rows where many sensors are bad at once (T06 all-sensor episodes).</td></tr>
+      <tr><td><b>Mask the value</b></td><td>Blank out only the bad sensor value and tell the model to ignore it.</td><td>Keeps the good sensors. Chesterman et al. 2026 do this and show it helps.</td><td>Model needs to support missing inputs.</td><td>Single pegged sensors (205 °C, 850 °C).</td></tr>
+      <tr><td><b>Repair</b></td><td>Fill a short gap by drawing a line between the readings either side (interpolation).</td><td>Keeps the time series continuous.</td><td>Invents data. Only safe for short gaps, e.g. up to 30 minutes.</td><td>Zero-filled gaps of one or two rows.</td></tr>
+      <tr><td><b>Leave it</b></td><td>Change nothing.</td><td>The control case <span class="m">the comparison everything else is measured against</span>.</td><td>The model learns errors as normal.</td><td>Every experiment, as the baseline.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout red"><b class="h">Do not: add an “is this an error?” column as a model input</b><p style="font-size:14.5px">Because flagged rows cluster in fault windows, the model would learn “flag = fault” and look clever without detecting anything. This is called <b>label leakage</b> <span class="m">the answer sneaks into the inputs</span>. My 17 Nov test showed it would happen here.</p></div>
+</section>
+
+<!-- 9 -->
+<section id="ml">
+  <div class="sechead"><span class="num">9 · GETTING DATA TO THE MODEL</span><h2>From raw data to a CARE score</h2></div>
+  <div class="pipe" aria-label="Pipeline">
+    <div class="p"><b>Raw data</b><span>SQL database, one farm</span></div><div class="a">→</div>
+    <div class="p"><b>Normal filter</b><span>healthy rows only (section 6)</span></div><div class="a">→</div>
+    <div class="p me"><b>My toolkit</b><span>rules flag errors, with evidence level</span></div><div class="a">→</div>
+    <div class="p me"><b>Treatment</b><span>drop, mask, repair or leave</span></div><div class="a">→</div>
+    <div class="p"><b>Train model</b><span>autoencoder on training year</span></div><div class="a">→</div>
+    <div class="p out"><b>CARE score</b><span>on prediction windows</span></div>
+  </div>
+  <div class="grid3">
+    <div class="box" style="gap:6px"><span class="lbl">Toolkit output 1</span><h4><code>clean</code> data</h4><p style="font-size:14px">The data after the chosen treatment, ready for training.</p></div>
+    <div class="box" style="gap:6px"><span class="lbl">Toolkit output 2</span><h4><code>mask</code> table</h4><p style="font-size:14px">Same shape as the data, marked true wherever a rule fired. Lets me apply any treatment later.</p></div>
+    <div class="box" style="gap:6px"><span class="lbl">Toolkit output 3</span><h4>Report</h4><p style="font-size:14px">How many flags per rule, per sensor and per evidence rung. Becomes a results table.</p></div>
+  </div>
+  <div class="sub">
+    <h3>The three runs that make the main result</h3>
+    <div class="grid3">
+      <div class="box"><span class="lbl">Run 1 · baseline</span><p style="font-size:14.5px">Data as it comes. Should give about 0.66, the published score. Proves my model is set up right.</p></div>
+      <div class="box"><span class="lbl">Run 2 · planted errors</span><p style="font-size:14.5px">Add known errors at 1%, 5%, 10%. How far does the score fall? Which error type hurts most?</p></div>
+      <div class="box"><span class="lbl">Run 3 · cleaned</span><p style="font-size:14.5px">Run the toolkit and each treatment. How much of the lost score comes back?</p></div>
+    </div>
+    <p style="font-size:14.5px">Planting errors I created myself gives a known answer key, which the real data cannot. This is how I answer Meeting 1’s question “how will I know how well I have done?” (decision <code>D-002</code>).</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="lit">
+  <div class="sechead"><span class="num">10 · LITERATURE</span><h2>What other work says, and where my project fits</h2></div>
+  <p class="m" style="font-size:13.5px">Notes come from abstracts and summaries, not full reads, so check numbers in the full text before quoting.</p>
+  <div class="lit">
+    <div class="litgroup"><h4>The dataset and score</h4><ul>
+      <li><b>Gück, Roelofs &amp; Faulstich 2024</b>, CARE to Compare. Made the dataset and the score, and lists its own data problems, but never tests how much they hurt detection. <a href="https://doi.org/10.3390/data9120138">doi</a></li></ul></div>
+    <div class="litgroup"><h4>How fault-detection models work</h4><ul>
+      <li><b>Tautz-Weinert &amp; Watson 2017</b>. The standard review of SCADA condition monitoring <span class="m">tracking machine health from operating data</span>. Places NBMs among five method groups. <a href="https://doi.org/10.1049/iet-rpg.2016.0248">doi</a></li>
+      <li><b>Schlechtingen et al. 2013</b>. The founding NBM paper: predict a healthy temperature, watch the gap. <a href="https://doi.org/10.1016/j.asoc.2012.08.033">doi</a></li>
+      <li><b>Roelofs et al. 2021</b>. The autoencoder behind the CARE baseline. The model I will reproduce. <a href="https://doi.org/10.1016/j.egyai.2021.100065">doi</a></li>
+      <li><b>Wang, Vidal &amp; Pozo 2026</b>. The newest review, to bring the 2017 review up to date. <a href="https://doi.org/10.1016/j.ress.2025.111838">doi</a></li></ul></div>
+    <div class="litgroup"><h4>Data quality in wind</h4><ul>
+      <li><b>Leahy et al. 2019</b>. Poor SCADA, alarm and maintenance records hold back data-driven monitoring. My main “why this matters” source. <a href="https://doi.org/10.3390/en12020201">doi</a></li>
+      <li><b>Letzgus 2020</b>. About a third of 600 signals contain sudden structural changes that spoil NBM training. Closest in spirit. <a href="https://doi.org/10.5194/wes-5-1375-2020">doi</a></li>
+      <li><b>Chesterman, Nowé &amp; Helsen 2026</b>. One bad sensor can spread errors through an NBM; masking flagged sensors fixes it. The most direct prior work, so I must say how mine differs. <a href="https://doi.org/10.5194/wes-11-1163-2026">doi</a></li>
+      <li><b>Kini et al. 2023</b>. Plants bias, drift and freezing faults into real data, the same kinds I plan to plant. <a href="https://doi.org/10.3390/en16155793">doi</a></li>
+      <li><b>Morrison, Liu &amp; Lin 2022</b>. Compares statistical cleaners such as isolation forest <span class="m">an algorithm that isolates unusual points</span>. Removing obvious errors first helped. <a href="https://doi.org/10.1016/j.renene.2021.11.118">doi</a></li></ul></div>
+    <div class="litgroup"><h4>Data quality and machine learning (computer science)</h4><ul>
+      <li><b>Mohammed, Budach et al. 2025</b>. Plants six kinds of data error into training data, test data and both, across 15 algorithms. A template for my experiment design. <a href="https://doi.org/10.1016/j.is.2025.102549">doi</a></li>
+      <li><b>Schelter et al. 2021, Jenga</b>. Open-source Python tool for planting errors. <a href="https://edbt2021proceedings.github.io/docs/p134.pdf">pdf</a></li>
+      <li><b>Lawrence 2017, Data Readiness Levels</b>. Grades data like technology readiness levels. Matches my project title. <a href="https://arxiv.org/abs/1705.02245">arXiv</a></li></ul></div>
+  </div>
+  <div class="callout blue"><b class="h">The gap my project fills</b><p style="font-size:14.5px">Everyone agrees SCADA data quality is a problem, and a few papers make models more robust to bad data. Nobody has measured how specific, real SCADA errors (pegged sensors, frozen readings, zero-filled gaps, wrong status) change early-fault-detection results on a public labelled dataset with a standard score, or tested whether a transparent rule-based toolkit wins that performance back. <i>To check against Chesterman 2026 and the papers that cite CARE.</i></p></div>
+</section>
+
+<!-- 11 -->
+<section id="plan">
+  <div class="sechead"><span class="num">11 · THE PLAN</span><h2>Stepping stones for the next eight weeks</h2></div>
+  <div class="strip-scroll">
+    <div class="strip">
+      <div class="wk"><b>W1</b>25 Nov</div>
+      <div class="wk"><b>W2</b>2 Dec<span class="dl">◆ 7 Dec Task 2</span></div>
+      <div class="wk"><b>W3</b>9 Dec</div>
+      <div class="wk"><b>W4</b>16 Dec</div>
+      <div class="wk brk"><b>Break</b>23 Dec – 3 Jan<span class="dl" style="color:var(--sec)">light only</span></div>
+      <div class="wk"><b>W5</b>4 Jan</div>
+      <div class="wk"><b>W6</b>11 Jan</div>
+      <div class="wk"><b>W7</b>18 Jan</div>
+      <div class="wk"><b>W8</b>25 Jan<span class="dl">◆ 1 Feb Tasks 3+4</span></div>
+    </div>
+    <div class="bars">
+      <div class="bar" style="grid-column:1 / span 2">1 Define normal</div>
+      <div class="bar alt" style="grid-column:2 / span 3">2 Detect + justify</div>
+      <div class="bar" style="grid-column:4 / span 3">3 Prove detectors</div>
+      <div class="bar alt" style="grid-column:3 / span 1">4 Model setup</div>
+      <div class="bar alt" style="grid-column:6 / span 2">4 Reproduce baseline</div>
+      <div class="bar" style="grid-column:7 / span 3">5 Impact experiments</div>
+      <div class="bar w" style="grid-column:1 / span 9">Writing all the way: Task 2 draft → one summary card per paper each week → Task 3 proposal + Task 4 literature review</div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <div class="stage">
+      <div class="when"><b>W1–W2</b>25 Nov – 8 Dec</div><div class="rail"><div class="dot">1</div></div>
+      <div class="card">
+        <h3>Define normal</h3>
+        <p class="q">What does a healthy turbine look like, sensor by sensor?</p>
+        <div class="grid">
+          <div><div class="lbl">Do</div><ul><li>Follow the six steps in section 6, Farm A first.</li><li>Write the definition of normal as one paragraph.</li></ul></div>
+          <div><div class="lbl">Resources</div><div class="res">
+            <a class="chip p" href="https://doi.org/10.3390/data9120138"><i>P</i>Gück 2024: status rules</a>
+            <a class="chip p" href="https://doi.org/10.1016/j.renene.2021.11.118"><i>P</i>Morrison 2022: power curves</a>
+            <a class="chip t" href="https://doi.org/10.21105/joss.02171"><i>T</i>OpenOA <span class="m">NREL’s open SCADA analysis code</span></a>
+            <span class="chip d"><i>D</i>notebooks 00–03</span></div></div>
+        </div>
+        <div class="done"><b>Done when:</b> one normal-band figure per key sensor and a definition Peter agrees with.</div>
+      </div>
+    </div>
+    <div class="milestone"><div class="when"></div><div class="rail"><div class="dot"></div></div><div class="ms">◆ 7 Dec · Task 2 draft research proposal: definition of normal, gap statement, aims</div></div>
+
+    <div class="stage">
+      <div class="when"><b>W2–W4</b>2 – 22 Dec</div><div class="rail"><div class="dot">2</div></div>
+      <div class="card">
+        <h3>Detect and justify errors</h3>
+        <p class="q">Which readings break normal, and how sure am I that each one is an error?</p>
+        <div class="grid">
+          <div><div class="lbl">Do</div><ul>
+            <li>Turn the six error families into rules: range and ceiling, frozen (std = 0 and run length, per sensor), sibling disagreement, status against power, zero-filled gaps.</li>
+            <li>Make the high-temperature rule depend on turbine state (section 5).</li>
+            <li>Give every flag an evidence rung (section 7).</li></ul></div>
+          <div><div class="lbl">Resources</div><div class="res">
+            <a class="chip p" href="https://doi.org/10.3390/en12020201"><i>P</i>Leahy 2019</a>
+            <a class="chip p" href="https://doi.org/10.3390/en16155793"><i>P</i>Kini 2023</a>
+            <a class="chip p" href="https://doi.org/10.5194/wes-5-1375-2020"><i>P</i>Letzgus 2020</a>
+            <span class="chip d"><i>D</i>error catalogue</span>
+            <span class="chip d"><i>D</i>EDP failure log</span></div></div>
+        </div>
+        <div class="done"><b>Done when:</b> toolkit version 1 (one Python function per rule) and an error table per farm with an evidence rung on each row.</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="when"><b>W4–W5</b>16 Dec – 10 Jan</div><div class="rail"><div class="dot">3</div></div>
+      <div class="card">
+        <h3>Prove the detectors work</h3>
+        <p class="q">If I plant an error I know about, does the toolkit find it?</p>
+        <div class="grid">
+          <div><div class="lbl">Do</div><ul>
+            <li>Plant frozen, spike, drift, zero-fill and ceiling errors into clean stretches.</li>
+            <li>Measure hit rate and false alarms in each wind-speed bin (Meeting 1 action).</li>
+            <li>Plant errors where they really happen, e.g. ceilings only while stopped.</li></ul></div>
+          <div><div class="lbl">Resources</div><div class="res">
+            <a class="chip t" href="https://edbt2021proceedings.github.io/docs/p134.pdf"><i>T</i>Jenga</a>
+            <a class="chip p" href="https://doi.org/10.3390/en16155793"><i>P</i>Kini 2023</a>
+            <span class="chip d"><i>D</i>205 °C findings</span></div></div>
+        </div>
+        <div class="done"><b>Done when:</b> one chart of detection rate for each error type across wind speed.</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="when"><b>W5–W6</b>4 – 17 Jan<br><span style="font-size:11.5px">set up from W3</span></div><div class="rail"><div class="dot">4</div></div>
+      <div class="card">
+        <h3>Reproduce the baseline model <span class="flag">biggest risk: start early</span></h3>
+        <p class="q">Can I get the published score before I change anything?</p>
+        <div class="grid">
+          <div><div class="lbl">Do</div><ul>
+            <li>Train the autoencoder with the CARE training filter.</li>
+            <li>Compute the CARE score, aiming for about 0.66.</li>
+            <li>If the full dataset is too slow, report Farm A alone and say so.</li></ul></div>
+          <div><div class="lbl">Resources</div><div class="res">
+            <a class="chip p" href="https://doi.org/10.1016/j.egyai.2021.100065"><i>P</i>Roelofs 2021</a>
+            <a class="chip p" href="https://doi.org/10.1016/j.egyai.2024.100373"><i>P</i>Roelofs 2024: thresholds</a>
+            <span class="chip t"><i>T</i>PyTorch, scikit-learn</span></div></div>
+        </div>
+        <div class="done"><b>Done when:</b> a CARE score close to 0.66, or a written reason why it differs.</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="when"><b>W6–W8</b>11 – 31 Jan</div><div class="rail"><div class="dot">5</div></div>
+      <div class="card">
+        <h3>Impact experiments</h3>
+        <p class="q">Do the errors hurt fault detection, and does cleaning win it back?</p>
+        <div class="grid">
+          <div><div class="lbl">Do</div><ul>
+            <li>Runs 1–3 from section 9.</li>
+            <li>Plant errors in training only, test only, and both.</li>
+            <li>Compare my toolkit with isolation forest cleaning and with masking.</li></ul></div>
+          <div><div class="lbl">Resources</div><div class="res">
+            <a class="chip p" href="https://doi.org/10.1016/j.is.2025.102549"><i>P</i>Mohammed 2025</a>
+            <a class="chip p" href="https://doi.org/10.5194/wes-11-1163-2026"><i>P</i>Chesterman 2026</a>
+            <a class="chip p" href="https://doi.org/10.1016/j.renene.2021.11.118"><i>P</i>Morrison 2022</a></div></div>
+        </div>
+        <div class="done"><b>Done when:</b> two charts: CARE score against error rate per error type, and CARE score recovered by each treatment.</div>
+      </div>
+    </div>
+    <div class="milestone"><div class="when"></div><div class="rail"><div class="dot"></div></div><div class="ms">◆ 1 Feb · Task 3 research proposal (10%) + Task 4 literature review · then Farms B and C until computations close 26 Feb</div></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section id="new">
+  <div class="sechead"><span class="num">12 · NEW DIRECTIONS</span><h2>Tests we have not discussed yet</h2></div>
+  <p>Each gives a measurable result and builds on what I have found or read.</p>
+  <div class="angles">
+    <div class="angle"><h4>Error or early warning?</h4><p>Run the model with and without cleaning inside fault windows only. If the score drops after cleaning, some “errors” were part of the fault. Answers the ethics question with numbers.</p><span class="tag">builds on: section 7 trap</span></div>
+    <div class="angle"><h4>Dirty learning or dirty monitoring?</h4><p>Plant errors in training data only, test data only, then both. Shows whether cleaning matters more when the model learns or when it watches live data.</p><span class="tag">from: Mohammed 2025</span></div>
+    <div class="angle"><h4>Tolerance curve and readiness level</h4><p>Find the error rate where the CARE score falls below a set level, then grade each dataset on a data readiness scale.</p><span class="tag">from: Lawrence 2017 · matches the title</span></div>
+    <div class="angle"><h4>Realistic against random placement</h4><p>Plant ceiling errors only where they really occur (stopped, after repairs) and again at random. Random placement probably overstates the damage.</p><span class="tag">builds on: section 5</span></div>
+    <div class="angle"><h4>Wiring faults as a family</h4><p>Use the wiring mechanism to predict which values should appear: a ceiling, a flicker stage, a drift upward. Check all three farms for the flicker stage before each ceiling.</p><span class="tag">builds on: T06 stator phase 2</span></div>
+    <div class="angle"><h4>Do the rules travel?</h4><p>Tune rules on Farm A, then run them unchanged on Farms B and C, which use different sensors and 0.1 °C steps instead of 1 °C.</p><span class="tag">from: catalogue 9, 14–19</span></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section id="questions">
+  <div class="sechead"><span class="num">13 · QUESTIONS AND LOOSE ENDS</span><h2>To ask Peter, and to resolve</h2></div>
+  <div class="grid2">
+    <div class="box"><h4>Questions for Peter</h4>
+      <ol class="qs" style="font-size:14.5px">
+        <li>Is “status 0 or 2, generating, inside the wind-speed band” an acceptable definition of normal?</li>
+        <li>Does the wiring explanation for 205 °C and 850 °C convince you, and do you know anyone who could confirm sensor ranges for these turbines?</li>
+        <li>Reproduce the CARE autoencoder, or is a simpler model (predict one temperature from wind and power) enough to measure impact?</li>
+        <li>Farm A in depth with B and C as a transfer test, or all three equally?</li>
+        <li>Which new directions are worth it, and which should I drop to keep scope tight?</li>
+      </ol></div>
+    <div class="box"><h4>Open issues to close</h4>
+      <ul style="font-size:14.5px">
+        <li>Which dataset version is on the server? The authors recommend version 6, which corrected labels.</li>
+        <li>Farm C: 24 of 64 overlapping dataset pairs disagree, cause unknown.</li>
+        <li>Events 51 and 72 may be one fault counted twice, so fewer independent faults to test on.</li>
+        <li>Confirm the 61.5% / 4.4% comparison group.</li>
+        <li>Email the CARE authors and EDP about 205 °C and T06 maintenance in 2016.</li>
+        <li>Write the Meeting 2 logbook entry.</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section id="glossary">
+  <div class="sechead"><span class="num">14 · GLOSSARY</span><h2>Every term on one page</h2></div>
+  <div class="gloss">
+    <div><b>SCADA</b>The turbine’s built-in monitoring system. Logs one row every 10 minutes.</div>
+    <div><b>10-minute average</b>Each stored value is the average over 10 minutes. Some sensors also store min, max and std.</div>
+    <div><b>std</b>Standard deviation: how much a value moved inside the 10 minutes. Zero means it did not move at all.</div>
+    <div><b>NBM</b>Normal behaviour model. Learns healthy readings, alarms when real readings drift from its prediction.</div>
+    <div><b>Autoencoder</b>A neural network that compresses and rebuilds the readings. Poor rebuild means unusual data.</div>
+    <div><b>Residual</b>Actual minus predicted. The gap an NBM watches.</div>
+    <div><b>CARE to Compare</b>Public dataset of 3 farms, 36 turbines, 95 datasets with labelled faults.</div>
+    <div><b>CARE score</b>0 to 1 score combining Coverage, Accuracy, Reliability and Earliness. Baseline 0.66.</div>
+    <div><b>F<sub>β</sub></b>A score combining hits and false alarms. β = 0.5 punishes false alarms more.</div>
+    <div><b>status_type_id</b>Logged turbine state: 0 normal, 1 derated, 2 idling, 3 service, 4 down, 5 other.</div>
+    <div><b>train / prediction</b>Training rows teach the model. Prediction rows test it.</div>
+    <div><b>asset / T-number</b>Two names for the same Farm A turbine. T06 = asset 21, T07 = asset 0, T09 = asset 10.</div>
+    <div><b>#13–#17, #19</b>Farm A sensor numbers that show 205 °C: two generator bearings, three stator windings, split-ring chamber.</div>
+    <div><b>Stator winding</b>The fixed copper coils in the generator. Three phases, so three sibling sensors.</div>
+    <div><b>Nacelle</b>The housing on top of the tower holding the gearbox and generator.</div>
+    <div><b>Pt100</b>Platinum resistance thermometer: 100 Ω at 0 °C, about +0.385 Ω per °C. Standard range up to 850 °C.</div>
+    <div><b>KTY84</b>Silicon resistance temperature sensor, common in motors.</div>
+    <div><b>Open circuit</b>A broken wire: no current path, resistance effectively infinite, reading pinned at maximum.</div>
+    <div><b>Ceiling / pegged</b>A reading stuck at the highest value the system can report.</div>
+    <div><b>Sibling sensor</b>A matching sensor on the same part that should read similarly.</div>
+    <div><b>Wind-speed bin</b>A 1 m/s slice of wind speed used to define normal at each working level.</div>
+    <div><b>Percentile band</b>The range holding a set share of readings, e.g. 1st–99th holds the middle 98%.</div>
+    <div><b>Power curve</b>Expected power output at each wind speed.</div>
+    <div><b>Masking</b>Blanking a bad value so the model ignores it.</div>
+    <div><b>Interpolation</b>Filling a gap with a straight line between readings either side.</div>
+    <div><b>Label leakage</b>When the answer sneaks into the model’s inputs, making it look better than it is.</div>
+    <div><b>Isolation forest</b>A statistical method that finds unusual points by how easily they are separated.</div>
+    <div><b>Error injection</b>Planting known errors into data, so I know the right answer when testing.</div>
+    <div><b>Data readiness level</b>A grade for how fit a dataset is for use, after Lawrence 2017.</div>
+    <div><b>EDP failure log</b>The real maintenance and failure records for Farm A, published by EDP.</div>
+  </div>
+</section>
+
+<footer>Sources: logbook sessions 001–004, Meeting 1 notes, decision log, the CARE to Compare error catalogue (17 Nov 2026), the Farm A 205 °C analysis, the reading list and CARE paper notes (16 Nov 2026). Week dates assume a light Christmas break, 23 Dec – 3 Jan.</footer>
+</div>

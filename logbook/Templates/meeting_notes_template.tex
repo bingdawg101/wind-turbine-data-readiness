@@ -1,0 +1,88 @@
+% ============================================================
+% SUPERVISOR MEETING NOTES -- TEMPLATE
+% Copy to:  Logbook/Meeting Notes/YYYY-MM-DD_Meeting-NN_Short-Title.tex
+% Fields and order follow the Department's Student Logbook Guidance (8 required items).
+% Update this entry immediately after every supervision meeting.
+% Compile:  latexmk -pdf <file>.tex     (or run Logbook/build.sh)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+
+\renewcommand{\entrytype}{Supervisor meeting}
+\renewcommand{\entrydate}{DD Month YYYY}   % <-- date shown in header
+
+\begin{document}
+
+\entryheader{Supervisor meeting NN}{Short title of the meeting}
+
+\section*{1. Meeting details}
+\begin{metatable}
+  Date          & DD Month YYYY \\
+  Time          & HH:MM--HH:MM \\
+  Location      & Room / online (state reason if online) \\
+  Participants  & \studentname; \supervisorname \\
+  Meeting no.   & NN \\
+  Related task  & Task N -- name (due YYYY-MM-DD) \\
+\end{metatable}
+
+\section*{2. Feedback from previous supervision}
+\todo{Summarise the feedback given last time and how it influenced your work.}
+
+\section*{3. Actions agreed at previous supervision}
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}Xp{2.3cm}X@{}}
+\toprule
+\# & Action & Status & Comment / evidence \\
+\midrule
+1 & \todo{action} & \stDone  & \todo{file, figure or log entry} \\
+2 & \todo{action} & \stPart  & \todo{what is left} \\
+3 & \todo{action} & \stOpen  & \todo{why outstanding} \\
+\bottomrule
+\end{tabularx}
+
+\section*{4. Goals achieved since the last supervision}
+Include technical achievements, literature reviewed, modelling completed, experiments undertaken, design developments and skills acquired.
+Cross-reference work sessions since the last meeting (e.g.\ ``Sessions 004--007'').
+\begin{itemize}
+  \item \act{LIT} \todo{papers read / key points}
+  \item \act{CODE} \todo{code written / tested}
+  \item \act{DATA} \todo{datasets explored / results}
+  \item \act{LEARN} \todo{skills picked up}
+\end{itemize}
+
+\section*{5. Reflection on progress}
+\todo{Challenges (technical and project-management), how you responded, what you learned, support needed from supervisor.}
+
+\section*{6. Discussion during the meeting}
+\todo{Concise summary of technical and professional topics, alternatives considered, decisions made and the rationale.}
+
+\subsection*{Decisions made}
+\begin{enumerate}
+  \item \todo{decision} -- \textit{because} \todo{rationale}
+\end{enumerate}
+
+\section*{7. Agreed actions and next steps}
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}Xp{2.6cm}@{}}
+\toprule
+\# & Action (to complete before next meeting) & Deadline \\
+\midrule
+1 & \todo{action} & DD Mon YYYY \\
+2 & \todo{action} & DD Mon YYYY \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Next meeting:} \todo{date, time, place}
+
+\section*{8. Updated project plan}
+Record any changes, or write ``No change'' against each:
+\begin{itemize}
+  \item \act{PLAN} \textbf{Milestones:} \todo{change / no change}
+  \item \act{PLAN} \textbf{Risks:} \todo{new or changed risks and mitigations}
+  \item \act{PLAN} \textbf{Scope:} \todo{items added, cut or re-prioritised}
+  \item \act{PLAN} \textbf{Gantt chart:} \todo{version/date updated, or no change}
+\end{itemize}
+New decisions made in this meeting should also be added to the decision log (\texttt{Logbook/Registers/decision\_log.tex}).
+
+\section*{Attachments / evidence}
+\todo{File names, figures, commit hashes, or links shown or discussed.}
+
+\end{document}

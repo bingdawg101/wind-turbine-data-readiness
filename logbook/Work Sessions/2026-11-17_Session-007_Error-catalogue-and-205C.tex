@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+\renewcommand{\entrytype}{Work session}
+\renewcommand{\entrydate}{17 November 2026}
+\begin{document}
+\entryheader{Work session 007}{Error catalogue and the 205\,\textdegree C readings}
+
+\begin{metatable}
+  Date          & 17 November 2026 \\
+  Related task  & Meeting 02 actions \\
+  Tags          & \act{DATA} \act{CODE} \\
+\end{metatable}
+
+\section*{What I did}
+\begin{itemize}
+  \item Listed every error found so far across the three farms, with its size, when it happens and whether it reaches the training data.
+  \item Looked at what lines up with the 205\,\textdegree C generator temperatures in Farm A.
+  \item Made a three-page visual of temperature values, one page per farm, for the supervisor meeting.
+\end{itemize}
+
+\section*{Results}
+\begin{itemize}
+  \item 20 errors in the catalogue, each with a confidence level.
+  \item 205\,\textdegree C appears in 956 rows (0.24\% of Farm A), in 955 of them the generator is stopped, and it lines up with both generator bearing failures.
+  \item It is not a real temperature: it jumps from about 28\,\textdegree C in one step.
+  \item Likely cause: these sensors measure resistance, so a loose or broken wire reads as heat and an open circuit reads the top of the scale. Farm C does the same at 850\,\textdegree C. No document confirms this yet.
+  \item A flag column marking these rows would leak the fault labels (61.5\% of flagged rows fall in fault windows against 4.4\% otherwise).
+\end{itemize}
+
+\section*{Outputs}
+\begin{itemize}
+  \item \texttt{Data Exploration/CARE to Compare error catalogue.docx}
+  \item \texttt{Data Exploration/farm\_a\_205\_alignment/} (figures and tables)
+  \item \texttt{Data Exploration/temperature\_frequency/temperature\_frequency\_3\_pages.pdf}
+\end{itemize}
+
+\section*{Next steps}
+\begin{enumerate}
+  \item Treat ceiling values as missing.
+  \item Rebuild the CARE score and baseline model.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,5 @@
+{
+  "server": "database host name",
+  "user": "your username",
+  "passwd": "your password"
+}

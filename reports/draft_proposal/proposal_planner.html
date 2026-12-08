@@ -1,0 +1,466 @@
+<title>Research Proposal Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single-column working checklist. Deadline strip, then one card per brief element with ready/left status, then literature, Gantt, logbook and a dated to-do run. */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --ink:#18212b; --sec:#55606d; --line:#d7dde4;
+  --blue:#1f5f99; --blue-soft:#e3edf7; --orange:#c4621a; --orange-soft:#fbeee3;
+  --aqua:#1d7d74; --aqua-soft:#e1f2ef; --red:#b3362c; --red-soft:#f8e6e4;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11161c; --surface:#19212a; --ink:#e6ebf0; --sec:#9aa6b3; --line:#2c3743;
+  --blue:#7fb2e5; --blue-soft:#1b2c3e; --orange:#f0a066; --orange-soft:#33251a;
+  --aqua:#6cc7bb; --aqua-soft:#16302d; --red:#ef8a80; --red-soft:#352020; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11161c; --surface:#19212a; --ink:#e6ebf0; --sec:#9aa6b3; --line:#2c3743;
+  --blue:#7fb2e5; --blue-soft:#1b2c3e; --orange:#f0a066; --orange-soft:#33251a;
+  --aqua:#6cc7bb; --aqua-soft:#16302d; --red:#ef8a80; --red-soft:#352020; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding-block:32px 72px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-0.01em;line-height:1.25}
+h1{font-size:clamp(28px,4.4vw,40px);font-weight:800}
+h2{font-size:clamp(22px,3vw,27px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+h4{font-size:15.5px;font-weight:700}
+p{margin:0;max-width:72ch}
+a{color:var(--blue)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+ul,ol{margin:0;padding-left:20px;display:grid;gap:5px}
+li{max-width:72ch}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--blue-soft);color:var(--blue);padding:1px 5px;border-radius:3px}
+.m{color:var(--sec);font-size:.92em}
+.m::before{content:"= ";font-family:var(--f-mono);font-size:.85em}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sec)}
+.lbl{font-family:var(--f-mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--sec)}
+section{display:grid;gap:18px;margin-top:60px;scroll-margin-top:16px}
+.sechead{display:grid;gap:6px;border-top:2px solid var(--ink);padding-top:14px}
+.sechead .num{font-family:var(--f-mono);font-size:12.5px;color:var(--blue);letter-spacing:.06em}
+.lead{color:var(--sec);font-size:16px}
+header{display:grid;gap:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:12.5px;color:var(--sec)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+nav.toc a{font-family:var(--f-mono);font-size:12.5px;text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink)}
+nav.toc a span{color:var(--blue);margin-right:4px}
+nav.toc a:hover{border-color:var(--blue)}
+
+.box{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:grid;gap:10px;min-width:0;align-content:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2>*{min-width:0}
+.callout{border-radius:6px;padding:14px 16px;display:grid;gap:6px}
+.callout.blue{background:var(--blue-soft)} .callout.blue b.h{color:var(--blue)}
+.callout.orange{background:var(--orange-soft)} .callout.orange b.h{color:var(--orange)}
+.callout.aqua{background:var(--aqua-soft)} .callout.aqua b.h{color:var(--aqua)}
+.callout.red{background:var(--red-soft)} .callout.red b.h{color:var(--red)}
+b.h{font-family:var(--f-display);font-size:15px}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:11.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--sec);background:var(--bg)}
+tr:last-child td{border-bottom:none}
+
+/* status pills */
+.st{display:inline-block;font-family:var(--f-mono);font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;white-space:nowrap;vertical-align:2px}
+.st.ok{background:var(--aqua-soft);color:var(--aqua)}
+.st.part{background:var(--orange-soft);color:var(--orange)}
+.st.todo{background:var(--red-soft);color:var(--red)}
+
+/* deadline cards */
+.dues{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.due{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px;display:grid;gap:10px;min-width:0;align-content:start}
+.due.now{border-color:var(--blue);box-shadow:inset 0 3px 0 var(--blue)}
+.due .date{font-family:var(--f-mono);font-size:13px;color:var(--blue)}
+.due .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.due .facts dt{font-family:var(--f-mono);font-size:11.5px;color:var(--sec);padding-top:2px}
+.due .facts dd{margin:0}
+
+/* element cards */
+.els{display:grid;gap:14px}
+.el{background:var(--surface);border:1px solid var(--line);border-radius:6px;display:grid;grid-template-columns:52px 1fr;min-width:0}
+.el .n{font-family:var(--f-mono);font-size:15px;font-weight:500;color:var(--blue);border-right:1px solid var(--line);display:grid;justify-items:center;align-content:start;padding-top:16px;gap:6px}
+.el .n small{font-size:10.5px;color:var(--sec);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.06em}
+.el .body{padding:16px 18px;display:grid;gap:12px;min-width:0}
+.el .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.el .ask{font-size:14.5px;color:var(--sec)}
+.el .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.el .cols>div{min-width:0;display:grid;gap:6px;align-content:start}
+.el ul{font-size:14.5px}
+.draft{background:var(--bg);border:1px dashed var(--line);border-radius:4px;padding:10px 12px;font-size:14.5px;display:grid;gap:6px}
+.draft p{max-width:none}
+.left li::marker{color:var(--red)}
+.words{font-family:var(--f-mono);font-size:11.5px;color:var(--sec)}
+
+/* one-page mock */
+.mockrow{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.a4{aspect-ratio:210/297;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:12px;display:flex;flex-direction:column;gap:4px;font-family:var(--f-mono);font-size:10px}
+.a4 .t{font-weight:500;color:var(--ink);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.a4 .b{border-radius:2px;padding:4px 6px;display:flex;justify-content:space-between;color:var(--ink)}
+.a4 .b span{color:var(--sec)}
+
+/* gantt */
+.gscroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px}
+.gantt{display:grid;grid-template-columns:200px repeat(22,minmax(26px,1fr));min-width:820px;font-size:12.5px;row-gap:5px}
+.gantt .mh{font-family:var(--f-mono);font-size:11px;color:var(--sec);border-left:1px solid var(--line);padding-left:4px}
+.gantt .rl{padding-right:8px;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt .g{height:18px;border-radius:3px;background:var(--blue);align-self:center}
+.gantt .g.done{background:var(--aqua)}
+.gantt .g.new{background:var(--orange)}
+.gantt .g.lt{background:var(--blue-soft);border:1px solid var(--blue)}
+.gantt .ms{align-self:center;justify-self:center;width:12px;height:12px;background:var(--red);transform:rotate(45deg)}
+.gkey{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--sec)}
+.gkey i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* to-do run */
+.run{display:grid;gap:0}
+.day{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.day:last-child{border-bottom:none}
+.day .d{font-family:var(--f-mono);font-size:12.5px;color:var(--sec)}
+.day .d b{display:block;color:var(--ink);font-weight:500}
+.day ul{font-size:14.5px}
+.day.key .d b{color:var(--red)}
+
+footer{margin-top:56px;font-size:12.5px;color:var(--sec);border-top:1px solid var(--line);padding-top:14px}
+
+@media (max-width:760px){
+  .dues,.grid2,.el .cols,.mockrow{grid-template-columns:1fr}
+  .el{grid-template-columns:40px 1fr}
+  .day{grid-template-columns:1fr;gap:4px}
+  .a4{max-width:260px}
+}
+@media print{body{background:#fff}.box,.el,.due{break-inside:avoid}nav.toc{display:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">ENGI 4093 · Project 77 · Wind Turbine Data Readiness for AI</div>
+  <h1>Research proposal planner: what the brief asks, what I already have, what is left</h1>
+  <div class="meta"><span>Ben Bingham</span><span>Written 24 Nov 2026</span><span>Next deadline: Mon 7 Dec, 14:00</span></div>
+  <p class="lead">Built from the Task 2 and Task 3 briefs, my Meeting 1 project concept (16–19 Oct), the logbook and the error catalogue. Codes keep their plain meaning in grey after them.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#due"><span>1</span>What is due</a>
+    <a href="#elements"><span>2</span>The seven parts</a>
+    <a href="#page"><span>3</span>Fitting one page</a>
+    <a href="#literature"><span>4</span>Using literature</a>
+    <a href="#gantt"><span>5</span>Gantt chart</a>
+    <a href="#logbook"><span>6</span>Logbook</a>
+    <a href="#review"><span>7</span>Task 3 review</a>
+    <a href="#todo"><span>8</span>To 7 Dec</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section id="due">
+  <div class="sechead"><span class="num">1 · WHAT IS DUE</span><h2>Two submissions, one document that grows</h2></div>
+  <div class="dues">
+    <div class="due now">
+      <span class="date">MON 7 DEC 2026 · 14:00</span>
+      <h3>Task 2 · Draft Research Proposal + Logbook</h3>
+      <dl class="facts">
+        <dt>Weight</dt><dd>Formative <span class="m">practice, no marks; Peter gives feedback by 11 Jan</span></dd>
+        <dt>Length</dt><dd>1 page + a Gantt chart <span class="m">a bar chart of tasks against time</span></dd>
+        <dt>Effort</dt><dd>About 5 hours expected</dd>
+        <dt>Files</dt><dd><code>BINGHAM-Benjamin_ENGI 4093_DRP.pdf</code> and <code>BINGHAM-Benjamin_ENGI 4093_LogBook.pdf</code></dd>
+        <dt>Rules</dt><dd>No cover sheet. Title and full name at the top. No anonymous code. Upload to Learn Ultra.</dd>
+      </dl>
+    </div>
+    <div class="due">
+      <span class="date">MON 1 FEB 2027 · 14:00</span>
+      <h3>Task 3 · Research Proposal + Project Management Review</h3>
+      <dl class="facts">
+        <dt>Weight</dt><dd>Summative, 10% of the module</dd>
+        <dt>Length</dt><dd>Final 1 page + Gantt, plus a Professional Review of up to 2 pages (six sections, 100–150 words each)</dd>
+        <dt>Effort</dt><dd>About 60 hours expected</dd>
+        <dt>File</dt><dd><code>BINGHAM-Benjamin_ENGI 4093_RP.pdf</code></dd>
+        <dt>Same day</dt><dd>Task 4 literature review is also due 1 Feb.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="callout blue"><b class="h">Why Task 2 matters even though it has no marks</b><p style="font-size:14.5px">The seven parts are identical in both briefs. Task 3 is Task 2, updated, plus the Professional Review. A good draft now, with Peter’s feedback on 11 Jan, is most of the summative page already written.</p></div>
+  <div class="callout orange"><b class="h">Two small brief oddities to check</b><ul style="font-size:14.5px"><li>The Task 2 filename is given as <code>_DRP.pdf</code> in one place and <code>_DPR.pdf</code> in another. Use <code>_DRP</code> (the submission instructions) or ask Dr Giani.</li><li>“Progress since the Michaelmas term” reads oddly while still in Michaelmas. Treat it as progress since the project started (5 Oct).</li></ul></div>
+</section>
+
+<!-- 2 -->
+<section id="elements">
+  <div class="sechead"><span class="num">2 · THE SEVEN PARTS</span><h2>Each part: what it asks, what I can write now, what is left</h2></div>
+  <p>Status: <span class="st ok">ready</span> I have the material · <span class="st part">partly</span> material exists but needs a decision or tidying · <span class="st todo">to do</span> not started. Word counts are a budget for fitting one page.</p>
+
+  <div class="els">
+    <!-- 1 -->
+    <div class="el"><div class="n">1<small>STATUS</small></div><div class="body">
+      <div class="top"><h3>Project Status</h3><span class="st ok">ready</span><span class="words">≈ 90 words</span></div>
+      <p class="ask">Asks: where the project stands, and the prior work (mine and other people’s) it builds on.</p>
+      <div class="cols">
+        <div><span class="lbl">Starter text</span>
+          <div class="draft"><p>Public wind turbine SCADA data <span class="m">the turbine’s own 10-minute sensor log</span> is widely used to train early fault-detection models, yet data errors are usually cleaned silently and their effect is rarely measured (Leahy et al. 2019). This project uses the CARE to Compare benchmark (Gück et al. 2024): 3 farms, 36 turbines, 95 labelled datasets and a published score, with an autoencoder baseline of 0.66. Closest prior work: Letzgus (2020) on structural changes spoiling normal-behaviour models and Chesterman et al. (2026) on masking faulty sensors. Data exploration of all three farms is complete.</p></div>
+        </div>
+        <div><span class="lbl">Left to do</span><ul class="left">
+          <li>Read Chesterman 2026 in full and say in one line how my project differs.</li>
+          <li>Confirm which dataset version is on the server.</li></ul></div>
+      </div>
+    </div></div>
+
+    <!-- 2 -->
+    <div class="el"><div class="n">2<small>PROGRESS</small></div><div class="body">
+      <div class="top"><h3>Progress Review</h3><span class="st ok">ready</span><span class="words">≈ 120 words</span></div>
+      <p class="ask">Asks: achievements so far, and deviations from the original plan. Deviations are expected; the marker wants them explained.</p>
+      <div class="cols">
+        <div><span class="lbl">Achievements</span><ul>
+          <li>Compliance pack done: risk assessment signed by Peter (6 Nov), ethics form says no further review needed.</li>
+          <li>Database access over the VPN, with a local cache to spare the shared server.</li>
+          <li>Dataset structure solved: all 95 datasets matched to their labelled events.</li>
+          <li>Seven data findings, with all 148 quoted numbers re-checked by an evidence notebook.</li>
+          <li>Error catalogue: 20 errors across 3 farms, each with a confidence level.</li>
+          <li>205 °C and 850 °C readings explained as wiring faults hitting the top of the sensor scale.</li>
+          <li>Reading list of about 30 checked papers.</li></ul></div>
+        <div><span class="lbl">Deviations from the 16 Oct plan</span><ul>
+          <li><b>Scope narrowed</b> to faults in the signals; timestamp and formatting checks dropped (Meeting 1).</li>
+          <li><b>Error list now comes from the data</b> rather than a starting guess.</li>
+          <li><b>“Flag-and-keep” dropped</b> as a treatment: a flag used as a model input gives away the fault labels.</li>
+          <li><b>Second dataset</b> (Kelmarsh/Penmanshiel) moved to “could”; CARE’s three farms give the cross-farm test.</li>
+          <li><b>Detectors v1</b> moves from mid-December to 22 Dec, because exploration found more than expected.</li></ul></div>
+      </div>
+    </div></div>
+
+    <!-- 3 -->
+    <div class="el"><div class="n">3<small>AIMS</small></div><div class="body">
+      <div class="top"><h3>Updated Aims &amp; Objectives</h3><span class="st part">partly</span><span class="words">≈ 160 words</span></div>
+      <p class="ask">Asks: revised aim and objectives that reflect what has changed, kept <b>measurable</b> <span class="m">each one has a number or a test that shows it is done</span>.</p>
+      <div class="cols">
+        <div><span class="lbl">Starter text</span>
+          <div class="draft">
+            <p><b>Aim.</b> Identify which real sensor errors occur in public wind turbine SCADA data, detect and justify them, and measure how much they change early-fault-detection performance before and after cleaning.</p>
+            <p><b>O1</b> Define normal behaviour for each key sensor in 1 m/s wind-speed bins (Farm A by 8 Dec).</p>
+            <p><b>O2</b> Build a rule toolkit covering at least five error families, each flag graded by evidence level (by 22 Dec).</p>
+            <p><b>O3</b> Validate it by planting known errors: detection rate and false-alarm rate per error type and wind-speed bin (by 10 Jan).</p>
+            <p><b>O4</b> Reproduce the CARE baseline score of about 0.66 (by 17 Jan).</p>
+            <p><b>O5</b> Measure the CARE score change for each error type at 1, 5 and 10% in training data, test data and both, and the recovery from four treatments (by 26 Feb).</p>
+          </div>
+        </div>
+        <div><span class="lbl">Left to do</span><ul class="left">
+          <li>Ask Peter tomorrow: reproduce the CARE autoencoder (O4), or use the simpler temperature model from the original plan? This changes O4 and O5.</li>
+          <li>Set target numbers, e.g. how close to 0.66 counts as reproduced. Any target I set is my choice, so justify it.</li>
+          <li>Decide whether Farms B and C are an objective or a “should”.</li></ul>
+          <span class="lbl" style="margin-top:6px">Original research questions</span>
+          <p style="font-size:13.5px;color:var(--sec)">RQ1–RQ4 from 16 Oct (error types, detector accuracy, model damage, best fix) still map onto O1–O5, so keep them and say so.</p></div>
+      </div>
+    </div></div>
+
+    <!-- 4 -->
+    <div class="el"><div class="n">4<small>TIMELINE</small></div><div class="body">
+      <div class="top"><h3>Revised Timeline</h3><span class="st part">partly</span><span class="words">≈ 30 words + Gantt</span></div>
+      <p class="ask">Asks: adjusted dates for objectives and deliverables, shown in the Gantt chart.</p>
+      <div class="cols">
+        <div><span class="lbl">Starter text</span><div class="draft"><p>Exploration took longer than planned, so detection moves to 22 Dec and planted-error validation to early January. All computation still ends by the 26 Feb cut-off, with the baseline model set up from mid-December to protect that date.</p></div></div>
+        <div><span class="lbl">Left to do</span><ul class="left"><li>Update the draft Gantt from the Meeting 1 document (section 5).</li></ul></div>
+      </div>
+    </div></div>
+
+    <!-- 5 -->
+    <div class="el"><div class="n">5<small>OUTPUTS</small></div><div class="body">
+      <div class="top"><h3>Deliverables</h3><span class="st ok">ready</span><span class="words">≈ 80 words</span></div>
+      <p class="ask">Asks: tangible outputs such as code, experiments and datasets that show progress.</p>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>Deliverable (from 16 Oct plan)</th><th>Status</th><th>Evidence</th></tr></thead>
+        <tbody>
+          <tr><td>D1 Data access layer with local cache</td><td><span class="st part">partly</span></td><td>Working cache; not yet documented or under version control</td></tr>
+          <tr><td>D2 Error taxonomy <span class="m">organised list of error types</span></td><td><span class="st ok">v1 done</span></td><td>CARE to Compare error catalogue, 20 entries</td></tr>
+          <tr><td>D3 Detector library + quality report</td><td><span class="st part">started</span></td><td><code>suspicious.py</code>, notebooks 01–03</td></tr>
+          <tr><td>D4 Error-injection framework <span class="m">code that plants known errors</span></td><td><span class="st todo">to do</span></td><td>December</td></tr>
+          <tr><td>D5 Detector validation results</td><td><span class="st todo">to do</span></td><td>January</td></tr>
+          <tr><td>D6 Impact study</td><td><span class="st todo">to do</span></td><td>January–February</td></tr>
+          <tr><td>D7 Treatment comparison and recommendations</td><td><span class="st todo">to do</span></td><td>February</td></tr>
+          <tr><td>D8 Version-controlled code repository</td><td><span class="st todo">to do</span></td><td>Promised in the risk assessment; set up now</td></tr>
+          <tr><td>Evidence so far</td><td><span class="st ok">done</span></td><td>Evidence notebook, meeting figures, 205 °C analysis, logbook</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+
+    <!-- 6 -->
+    <div class="el"><div class="n">6<small>RISKS</small></div><div class="body">
+      <div class="top"><h3>Challenges &amp; Mitigation</h3><span class="st ok">ready</span><span class="words">≈ 110 words</span></div>
+      <p class="ask">Asks: key challenges and how I will deal with each.</p>
+      <div class="tbl-scroll"><table>
+        <thead><tr><th>Challenge</th><th>Mitigation</th></tr></thead>
+        <tbody>
+          <tr><td>Reproducing the baseline model may be slow or fail</td><td>Start set-up in mid-December. Fall back to Farm A alone, or the simpler temperature model.</td></tr>
+          <tr><td>All computation must end by 26 Feb</td><td>Must/should/could list; a complete smaller study (one farm, fewer error types) is still defensible.</td></tr>
+          <tr><td>Few independent faults to test on (12 Farm A events, some may be the same fault)</td><td>Planted errors give a known answer key; use Farms B and C; call Farm A results exploratory.</td></tr>
+          <tr><td>Telling an error from an early sign of a real fault</td><td>Evidence ladder for every flag; separate test inside fault windows.</td></tr>
+          <tr><td>Causes like 205 °C cannot be confirmed from the data</td><td>Ask the CARE authors and EDP. Treatment does not depend on the cause, since the value is unusable either way.</td></tr>
+          <tr><td>Unknown dataset version and label quality</td><td>Check against Zenodo version 6; record in the data-source register.</td></tr>
+        </tbody>
+      </table></div>
+    </div></div>
+
+    <!-- 7 -->
+    <div class="el"><div class="n">7<small>GANTT</small></div><div class="body">
+      <div class="top"><h3>Gantt Chart</h3><span class="st part">partly</span><span class="words">separate page</span></div>
+      <p class="ask">Asks: the chart itself, on its own page after the one-page proposal. A draft exists in the Meeting 1 LaTeX file (<code>pgfgantt</code> <span class="m">the LaTeX package that draws it</span>). See section 5 for the updated version to copy.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="page">
+  <div class="sechead"><span class="num">3 · FITTING ONE PAGE</span><h2>How the page could be laid out</h2></div>
+  <div class="mockrow">
+    <div class="a4" aria-label="One-page layout sketch">
+      <div class="t">Draft Research Proposal · Ben Bingham</div>
+      <div class="b" style="background:var(--blue-soft);flex:9">1 Status<span>90</span></div>
+      <div class="b" style="background:var(--aqua-soft);flex:12">2 Progress<span>120</span></div>
+      <div class="b" style="background:var(--blue-soft);flex:16">3 Aims &amp; objectives<span>160</span></div>
+      <div class="b" style="background:var(--aqua-soft);flex:3">4 Timeline<span>30</span></div>
+      <div class="b" style="background:var(--blue-soft);flex:8">5 Deliverables<span>80</span></div>
+      <div class="b" style="background:var(--aqua-soft);flex:11">6 Challenges<span>110</span></div>
+      <div class="b" style="background:var(--bg);flex:3">References<span>5–6</span></div>
+    </div>
+    <div class="box">
+      <h4>Rules of thumb</h4>
+      <ul style="font-size:14.5px">
+        <li>About 600 words fills one A4 page at 11 pt with 20 mm margins, the same set-up as my CARE notes.</li>
+        <li>Use the brief’s seven headings in its order, so the marker can tick them off.</li>
+        <li>Deliverables and Challenges work best as small tables or tight bullets.</li>
+        <li>Put the original RQ1–RQ4 in one line under the aims, to show continuity with the 16 Oct plan.</li>
+        <li>Short numbered citations (5–6) keep the reference list to a few lines.</li>
+        <li>Write it in LaTeX next to the logbook so the style and <code>references.bib</code> are shared.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="literature">
+  <div class="sechead"><span class="num">4 · USING LITERATURE TO DEFINE THE PROJECT</span><h2>Peter’s suggestion, and my view on it</h2></div>
+  <div class="callout aqua"><b class="h">Verdict: a good idea, as long as the data still leads</b><p style="font-size:14.5px">The literature can supply three things the proposal needs and I cannot invent on my own: the <b>gap</b> that justifies the aim, the <b>yardsticks</b> that make objectives measurable, and <b>borrowed methods</b> that are defensible in the oral. What I found in the data (the wiring ceilings, the status problems, the label leak) is the original part, and the literature should frame it rather than replace it.</p></div>
+
+  <div class="grid2">
+    <div class="box"><h4>Why it works for this project</h4><ul style="font-size:14.5px">
+      <li><b>It settles my current roadblock.</b> A definition of normal taken from published practice (status rules, power-curve filtering) is easier to defend than one I invent.</li>
+      <li><b>It makes objectives measurable.</b> The CARE score and detection rates are numbers other people already use.</li>
+      <li><b>It proves the gap.</b> “Everyone agrees data quality matters; nobody has measured it on this benchmark” needs citations to stand up.</li>
+      <li><b>It is marked.</b> Learning outcome M4 <span class="m">select and critically evaluate technical literature</span> is assessed in the dissertation and oral.</li>
+      <li><b>It doubles up.</b> Task 4, the literature review, is due the same day as Task 3.</li></ul></div>
+    <div class="box"><h4>Where to be careful</h4><ul style="font-size:14.5px">
+      <li><b>Novelty.</b> Chesterman et al. 2026 is very close to my idea. Read it in full before claiming a gap.</li>
+      <li><b>Scope creep.</b> Every paper suggests another method. Use literature to choose between options, not to add them.</li>
+      <li><b>Space.</b> One page fits 5–6 citations. The full discussion belongs in Task 4.</li>
+      <li><b>Abstract-only notes.</b> My reading list notes come from abstracts. Check any number before quoting it.</li>
+      <li><b>Different data.</b> Results from other farms or private datasets do not transfer as numbers, only as methods.</li>
+      <li><b>Time.</b> Set a limit, e.g. one paper summary card per working day.</li></ul></div>
+  </div>
+
+  <h3>Which paper defines which part of the proposal</h3>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Proposal part</th><th>Decision it settles</th><th>Paper</th></tr></thead>
+    <tbody>
+      <tr><td>Status · gap</td><td>Why the project matters; the gap</td><td>Leahy et al. 2019; Clifton et al. 2023; Gück et al. 2024 (lists data problems, never measures them)</td></tr>
+      <tr><td>Status · prior work</td><td>What already exists and how mine differs</td><td>Letzgus 2020; Chesterman et al. 2026</td></tr>
+      <tr><td>O1 · define normal</td><td>Which rows count as healthy</td><td>Gück et al. 2024 (status 0 and 2); Schlechtingen et al. 2013; Bangalore &amp; Tjernberg 2015 (filtering); OpenOA</td></tr>
+      <tr><td>O2 · error families</td><td>Which error types to detect</td><td>Kini et al. 2023 (bias, drift, freezing); Zenodo dataset notes; my catalogue</td></tr>
+      <tr><td>O3 · validation</td><td>How to plant errors and score detection</td><td>Schelter et al. 2021 (Jenga); Kini et al. 2023</td></tr>
+      <tr><td>O4 · model</td><td>Which model and score to use</td><td>Roelofs et al. 2021; Gück et al. 2024</td></tr>
+      <tr><td>O5 · experiment design</td><td>Training only, test only, both; error rates</td><td>Mohammed, Budach et al. 2025</td></tr>
+      <tr><td>O5 · treatments</td><td>Drop, mask, repair; comparison cleaner</td><td>Chesterman et al. 2026 (masking); Morrison et al. 2022 (isolation forest)</td></tr>
+      <tr><td>Should · readiness grade</td><td>How to summarise a dataset’s fitness</td><td>Lawrence 2017 (Data Readiness Levels)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout blue"><b class="h">One line to say back to Peter</b><p style="font-size:14.5px">“I’ll use the literature to fix my definitions, metrics and experiment design, so every choice has a citation behind it, and use my own data findings as the new contribution.”</p></div>
+</section>
+
+<!-- 5 -->
+<section id="gantt">
+  <div class="sechead"><span class="num">5 · GANTT CHART</span><h2>Updated chart to copy into LaTeX</h2></div>
+  <p>Weeks from 5 Oct 2026 (week 1) to 1 Mar 2027 (week 22); the dissertation rows continue to 26 Apr. Orange rows are new or moved since the 16 Oct draft.</p>
+  <div class="gscroll" role="img" aria-label="Gantt chart from October 2026 to February 2027">
+    <div class="gantt">
+      <div></div>
+      <div class="mh" style="grid-column:span 4">Oct</div>
+      <div class="mh" style="grid-column:span 4">Nov</div>
+      <div class="mh" style="grid-column:span 5">Dec</div>
+      <div class="mh" style="grid-column:span 4">Jan</div>
+      <div class="mh" style="grid-column:span 4">Feb</div>
+      <div class="mh" style="grid-column:span 1">Mar</div>
+
+      <div class="rl">Compliance pack, set-up</div><div class="g done" style="grid-column:2 / span 6"></div>
+      <div class="rl">Data access + exploration</div><div class="g done" style="grid-column:4 / span 5"></div>
+      <div class="rl">Error catalogue + 205 °C</div><div class="g done" style="grid-column:8 / span 1"></div>
+      <div class="rl">Literature review (Task 4)</div><div class="g lt" style="grid-column:7 / span 13"></div>
+      <div class="rl">Define normal (O1)</div><div class="g new" style="grid-column:9 / span 2"></div>
+      <div class="rl">Detectors v1 (O2)</div><div class="g new" style="grid-column:10 / span 4"></div>
+      <div class="rl">Baseline model (O4)</div><div class="g new" style="grid-column:12 / span 5"></div>
+      <div class="rl">Injection + validation (O3)</div><div class="g new" style="grid-column:13 / span 3"></div>
+      <div class="rl">Impact experiments (O5)</div><div class="g" style="grid-column:16 / span 6"></div>
+      <div class="rl">Farms B and C (should)</div><div class="g lt" style="grid-column:19 / span 4"></div>
+      <div class="rl">Analysis + outline report</div><div class="g" style="grid-column:21 / span 3"></div>
+      <div class="rl">Deadlines</div>
+      <div class="ms" style="grid-column:7" title="9 Nov compliance pack"></div>
+      <div class="ms" style="grid-column:11" title="7 Dec draft proposal"></div>
+      <div class="ms" style="grid-column:19" title="1 Feb proposal + literature review"></div>
+      <div class="ms" style="grid-column:22" title="26 Feb computations end"></div>
+    </div>
+  </div>
+  <div class="gkey"><span><i style="background:var(--aqua)"></i>done</span><span><i style="background:var(--orange)"></i>new or moved</span><span><i style="background:var(--blue)"></i>as planned</span><span><i style="background:var(--blue-soft);border:1px solid var(--blue)"></i>ongoing or optional</span><span><i style="background:var(--red);transform:rotate(45deg);width:10px;height:10px"></i>deadline: 9 Nov, 7 Dec, 1 Feb, 26 Feb</span></div>
+  <p style="font-size:14px;color:var(--sec)">Still to add in the LaTeX version: outline report (8 Mar), dissertation writing (Mar–Apr), poster and oral preparation, final pack (26 Apr) and poster display (28 Apr), as in the 16 Oct draft. The Christmas break (23 Dec – 3 Jan) can be shaded lightly.</p>
+</section>
+
+<!-- 6 -->
+<section id="logbook">
+  <div class="sechead"><span class="num">6 · LOGBOOK (ALSO DUE 7 DEC)</span><h2>What the logbook PDF is missing</h2></div>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Sessions 001–004, Meeting 1</td><td><span class="st ok">written</span></td><td>Fill the remaining <code>\todo</code> time fields in sessions 003 and 004</td></tr>
+      <tr><td>Meeting 2 (10 Nov)</td><td><span class="st todo">to do</span></td><td>No entry yet; flagged in the reading list</td></tr>
+      <tr><td>Reading and CARE notes (16 Nov)</td><td><span class="st todo">to do</span></td><td>Session entry for the reading list and paper notes</td></tr>
+      <tr><td>Error catalogue and 205 °C work (17 Nov)</td><td><span class="st todo">to do</span></td><td>Session entry; include the wiring explanation and its confidence</td></tr>
+      <tr><td>Guide, roadmap and this planner (24 Nov)</td><td><span class="st todo">to do</span></td><td>Session entry, with AI assistance declared as in session 004</td></tr>
+      <tr><td>Meeting 3 (25 Nov)</td><td><span class="st todo">to do</span></td><td>Write the same day while it is fresh</td></tr>
+      <tr><td>Decision log D-004 onwards</td><td><span class="st todo">to do</span></td><td>Candidates: status not a Farm A input; state-aware rules; no flag column as input; ceilings treated as missing; model choice after Meeting 3</td></tr>
+      <tr><td>Data-source register</td><td><span class="st part">partly</span></td><td>Add dataset version once confirmed</td></tr>
+      <tr><td>Build the PDF</td><td><span class="st todo">to do</span></td><td>Run <code>Logbook/build.sh</code>, rename to the required filename</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 7 -->
+<section id="review">
+  <div class="sechead"><span class="num">7 · TASK 3 ONLY · PROFESSIONAL REVIEW</span><h2>Six reflections for 1 Feb, and what I already have for each</h2></div>
+  <p>Not needed for 7 Dec, but worth noting material as it comes up. Up to 2 pages in total, 100–150 words per section. The marking matrix rewards reflection that weighs trade-offs and cites professional codes, not description.</p>
+  <div class="tbl-scroll"><table>
+    <thead><tr><th>Section</th><th>The question in plain words</th><th>Material I already have</th></tr></thead>
+    <tbody>
+      <tr><td><b>Environment</b></td><td>Environmental and societal impact of doing the work and of what it produces</td><td>Energy cost of computing (model training) is small but real. Output helps wind farms catch faults earlier, meaning less downtime and fewer replacement parts.</td></tr>
+      <tr><td><b>EDI</b> <span class="m">equality, diversity and inclusion</span></td><td>How diverse is the group I work with, compared with industry?</td><td>Team: me, Peter, CIS support for the VPN, library, module staff. Data from Portugal and Germany. Reflect honestly on how narrow a solo project team is.</td></tr>
+      <tr><td><b>Quality management</b></td><td>How has my plan changed, and what would I do differently?</td><td>The deviations list in part 2. Evidence notebook re-checking 148 numbers; decision log; corrected claims in session 004. Would set up Git on day one.</td></tr>
+      <tr><td><b>Commercialisation</b></td><td>Could this become a product? How much more work?</td><td>A data-readiness check for operators before model training. I ticked “commercial potential: yes” on the ethics form, so say what the University’s IP process would mean.</td></tr>
+      <tr><td><b>Team performance</b></td><td>How well do I and my “team” work, and how do we communicate?</td><td>Meetings with written agendas and visual summaries; the two-week gap before Meeting 3; adapting material for a supervisor not close to the data.</td></tr>
+      <tr><td><b>Ethics</b></td><td>Concerns in how the work is done and how results could be used</td><td>A wrong check could hide a real fault or trigger needless maintenance (Meeting 1). Data licence terms (CC BY-SA 4.0). Declaring AI assistance. Credentials kept private. Cite a code such as the Engineering Council / RAEng Statement of Ethical Principles.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 8 -->
+<section id="todo">
+  <div class="sechead"><span class="num">8 · THE RUN TO 7 DEC</span><h2>Day by day, alongside defining normal</h2></div>
+  <div class="box run">
+    <div class="day key"><div class="d"><b>Wed 25 Nov</b>Meeting 3</div><ul><li>Ask Peter: CARE autoencoder or simpler model? Farms B and C in or out? Does the aim read right?</li><li>Tell him the literature plan in section 4.</li><li>Write the Meeting 3 logbook entry that day.</li></ul></div>
+    <div class="day"><div class="d"><b>Thu 26 – Fri 27</b></div><ul><li>Set up Git for the code (promised in the risk assessment).</li><li>Write the missing logbook entries: Meeting 2, 16 Nov, 17 Nov, 24 Nov.</li><li>Add decisions D-004 onwards.</li></ul></div>
+    <div class="day"><div class="d"><b>Sat 28 – Sun 29</b></div><ul><li>Draft parts 1–3 (Status, Progress, Aims) from the starter text above.</li><li>Read Chesterman 2026 in full for the “how mine differs” line.</li></ul></div>
+    <div class="day"><div class="d"><b>Mon 30 – Tue 1</b></div><ul><li>Update the Gantt in LaTeX from section 5.</li><li>Draft parts 5 and 6 (Deliverables, Challenges).</li></ul></div>
+    <div class="day"><div class="d"><b>Wed 2 – Thu 3</b></div><ul><li>Cut to one page. Check every objective has a number or a test.</li><li>Optional: send the draft to Peter for a quick look.</li></ul></div>
+    <div class="day"><div class="d"><b>Fri 4 – Sun 6</b></div><ul><li>Build the logbook PDF and check it opens.</li><li>Name both files correctly. Title and full name at the top; no anonymous code.</li></ul></div>
+    <div class="day key"><div class="d"><b>Mon 7 Dec</b>by 14:00</div><ul><li>Upload both PDFs to Learn Ultra in the morning, not at 13:55.</li></ul></div>
+  </div>
+</section>
+
+<footer>Sources: Task 2 and Task 3 coursework briefs (ENGI 4093, 2026–27), Supervisor Meeting 1 concept document (aims, RQ1–4, D1–D9, draft Gantt), Task 1 compliance pack, logbook sessions 001–004, decision log, error catalogue, reading list. Target numbers in the objectives are suggestions to agree with Peter, not requirements from the brief.</footer>
+</div>

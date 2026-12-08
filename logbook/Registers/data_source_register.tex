@@ -1,0 +1,21 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+\renewcommand{\entrytype}{Data-source register}
+\renewcommand{\entrydate}{Running record}
+\begin{document}
+\entryheader{Register}{Data-source register}
+Server: Durham open-energy SQL server (read-only account). First inspected 16 Oct 2026.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+\textbf{Source} & \textbf{Location (database: tables)} & \textbf{Coverage} & \textbf{Licence / notes} \\
+\midrule\endhead
+Penmanshiel & Cubico: Penmanshiel, plus \_Alarm and \_WT\_static & 14 turbines, Jun 2016 to Dec 2022, 301 cols & Not used so far \\
+Kelmarsh & Cubico: Kelmarsh, plus \_Alarm and \_WT\_static & 6 turbines, Jan 2016 to Dec 2022, 300 cols & Not used so far \\
+EngieGreen & EngieGreen: LHB & 4 turbines, Dec 2012 to Jan 2018, 138 cols & Not used so far \\
+OpenEDP & OpenEDP: SCADA, failures, Logs, MetMast & 4 turbines, 2017, 83 cols & Not used so far \\
+CARE to Compare A & CAREtoCompare: WFA\_scada, WFA\_event\_info & 5 turbines, Jan 2022 to Nov 2023, 86 cols & CC BY-SA 4.0. Corrected version (Zenodo v6): 45 fault and 50 normal datasets, checked 24 Nov 2026. Main dataset. \\
+CARE to Compare B & CAREtoCompare: WFB\_scada, WFB\_event\_info & 9 turbines, Jan 2022 to Feb 2024, 257 cols & as above \\
+CARE to Compare C & CAREtoCompare: WFC\_scada, WFC\_event\_info & 22 turbines, Jan 2022 to Jan 2024, 957 cols & as above \\
+\bottomrule
+\end{longtable}
+\end{document}

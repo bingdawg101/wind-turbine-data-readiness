@@ -1,0 +1,35 @@
+# Database credentials (never commit). Copy sql_cred.example.json to make your own.
+sql_cred.json
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data pulled from the Durham SQL server. Rebuilt by the notebooks, so not stored here.
+cache/
+*.parquet
+*.pkl
+*.npy
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+logbook/build/
+logbook/**/*.pdf
+
+# Kept on my Mac only, not part of the repo
+admin/
+Video Lessons/
+Videos and Notes/
+.claude/
+.vscode/
+.DS_Store

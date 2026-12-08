@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+\renewcommand{\entrytype}{Supervisor meeting}
+\renewcommand{\entrydate}{24 November 2026}
+\begin{document}
+\entryheader{Supervisor meeting 03}{First literature exploration and baseline results}
+
+\section*{1. Meeting details}
+\begin{metatable}
+  Date          & 24 November 2026 \\
+  Participants  & \studentname; \supervisorname \\
+  Meeting no.   & 03 \\
+  Related task  & Task 2: Draft Research Proposal (due 2026-12-07) \\
+\end{metatable}
+
+\section*{2. Feedback from previous supervision}
+Meeting 02: use the literature to define the project, and catalogue the errors on all three farms.
+
+\section*{3. Actions agreed at previous supervision}
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}Xp{2.3cm}X@{}}
+\toprule
+\# & Action & Status & Comment \\
+\midrule
+1 & Build a reading list and CARE paper notes & \stDone & Session 006, about 30 papers \\
+2 & Catalogue the errors across all three farms & \stDone & Session 007, 20 errors \\
+3 & Find out what the 205\,\textdegree C readings line up with & \stDone & Session 007, wiring explanation \\
+4 & Check which dataset version is on the server & \stDone & Session 008, corrected version \\
+\bottomrule
+\end{tabularx}
+
+\section*{4. Goals achieved since the last supervision}
+\begin{itemize}
+  \item \act{LIT} Reading list of about 30 papers and notes on the CARE to Compare paper (Session 006).
+  \item \act{DATA} Error catalogue with 20 errors, and the 205/850\,\textdegree C readings traced to likely wiring faults (Session 007).
+  \item \act{CODE} CARE score rebuilt and checked, baseline model reproduced at 0.60 to 0.65 against the published 0.66 (Session 008).
+\end{itemize}
+
+\section*{5. Reflection on progress}
+Good progress on the model, which was the biggest risk. The literature is only just started.
+
+\section*{6. Discussion during the meeting}
+\begin{itemize}
+  \item First look at the literature together. The gap: papers agree bad data is a problem, but none measure how real errors change the CARE score on this public data.
+  \item Chesterman et al.\ (2026) is the closest paper, but it uses private data.
+  \item Went through the baseline results and the Farm A labelling problem (11 of 12 faults cannot be scored).
+  \item My questions: how to define normal behaviour, whether to keep the paper's model or use a simpler one, and whether to email the dataset authors.
+\end{itemize}
+
+\subsection*{Decisions made}
+\begin{enumerate}
+  \item Carry on with the paper's model as the baseline, because it already works and gives a published score to compare with.
+\end{enumerate}
+
+\section*{7. Agreed actions and next steps}
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}Xp{2.6cm}@{}}
+\toprule
+\# & Action & Deadline \\
+\midrule
+1 & Read Chesterman et al.\ (2026) in full & Next meeting \\
+2 & Start defining normal behaviour for the key sensors & Next meeting \\
+3 & Start the draft proposal and Gantt chart & 7 Dec 2026 \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Next meeting:} 1 December 2026.
+
+\section*{8. Updated project plan}
+\begin{itemize}
+  \item \act{PLAN} \textbf{Milestones:} Baseline reproduced early.
+  \item \act{PLAN} \textbf{Risks:} Model details missing from the paper (scaling, alarm rule).
+  \item \act{PLAN} \textbf{Scope:} Second dataset now optional.
+  \item \act{PLAN} \textbf{Gantt chart:} To be revised for the draft proposal.
+\end{itemize}
+
+\end{document}

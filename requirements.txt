@@ -1,0 +1,10 @@
+pymysql
+sqlalchemy
+pandas
+numpy
+matplotlib
+scipy
+scikit-learn
+pyarrow
+jupyterlab
+ipykernel

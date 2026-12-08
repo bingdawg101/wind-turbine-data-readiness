@@ -1,0 +1,79 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+\renewcommand{\entrytype}{Supervisor meeting}
+\renewcommand{\entrydate}{10 November 2026}
+\begin{document}
+\entryheader{Supervisor meeting 02}{Data findings and starting the literature}
+
+\section*{1. Meeting details}
+\begin{metatable}
+  Date          & 10 November 2026 \\
+  Participants  & \studentname; \supervisorname \\
+  Meeting no.   & 02 \\
+  Related task  & Task 4: Literature Review (due 2027-02-01) \\
+\end{metatable}
+
+\section*{2. Feedback from previous supervision}
+Meeting 01: look for faults in the signals (for example frozen sensors), not formatting problems, and define normal behaviour first.
+
+\section*{3. Actions agreed at previous supervision}
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}Xp{2.3cm}X@{}}
+\toprule
+\# & Action & Status & Comment \\
+\midrule
+1 & Explore the database in DBeaver and learn its structure & \stDone & Sessions 003 and 004 \\
+2 & Start the Task 1 risk assessment & \stDone & Sessions 002 and 005, signed 6 Nov \\
+3 & Start the EC2 ethics form & \stDone & Session 005 \\
+\bottomrule
+\end{tabularx}
+
+\section*{4. Goals achieved since the last supervision}
+\begin{itemize}
+  \item \act{DATA} Explored all three CARE to Compare farms and matched the 95 datasets to their labelled events (Sessions 003 and 004).
+  \item \act{DATA} Seven findings, each re-checked in an evidence notebook, and two figures for this meeting (Session 004).
+  \item \act{CODE} Set up a local cache so I am not loading the shared server every time.
+  \item \act{ADMIN} Risk assessment signed (6 Nov) and compliance pack submitted (Session 005).
+\end{itemize}
+
+\section*{5. Reflection on progress}
+Exploration took longer than planned because the dataset structure was confusing at first. It was worth it, because the data has real problems that a fault-detection model would learn from. I have not started the literature properly yet.
+
+\section*{6. Discussion during the meeting}
+\begin{itemize}
+  \item Real stuck sensors get through the usual status filter (turbine 21, Farm A).
+  \item A simple frozen-sensor rule also flags healthy signals that only change slowly.
+  \item Farm A status follows the fault logbook, not what the turbine was actually doing.
+  \item Temperatures of exactly 205\,\textdegree C appear in Farm A. Cause not yet known.
+  \item Started discussing the literature review and how to search for papers.
+  \item Using published work to set my definitions, measures of success and experiment design, so each choice has a source behind it.
+\end{itemize}
+
+\subsection*{Decisions made}
+\begin{enumerate}
+  \item Judge detection rules by operating state, not across all rows, because healthy readings look different when the turbine is stopped.
+  \item Use the literature to define normal behaviour and the success measures, because it is easier to defend than a definition I make up.
+\end{enumerate}
+
+\section*{7. Agreed actions and next steps}
+\begin{tabularx}{\linewidth}{@{}p{0.5cm}Xp{2.6cm}@{}}
+\toprule
+\# & Action & Deadline \\
+\midrule
+1 & Build a reading list and write notes on the CARE to Compare paper & Next meeting \\
+2 & Catalogue the errors across all three farms & Next meeting \\
+3 & Find out what the 205\,\textdegree C readings line up with & Next meeting \\
+4 & Check which dataset version is on the server & Next meeting \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Next meeting:} To be confirmed.
+
+\section*{8. Updated project plan}
+\begin{itemize}
+  \item \act{PLAN} \textbf{Milestones:} No change.
+  \item \act{PLAN} \textbf{Risks:} Literature behind schedule. Starting now.
+  \item \act{PLAN} \textbf{Scope:} Signal faults only, as agreed in Meeting 01.
+  \item \act{PLAN} \textbf{Gantt chart:} No change.
+\end{itemize}
+
+\end{document}

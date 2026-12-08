@@ -1,0 +1,8 @@
+sensor,turbine,base_before,rows_between_before,base_after,rows_between_after
+bearing 2 (#13),0,28.0,1,30.0,1
+bearing 2 (#13),10,28.0,1,28.0,1
+bearing 2 (#13),10,19.0,1,21.0,1
+bearing 1 (#14),10,19.0,0,12.0,3
+bearing 1 (#14),10,205.0,0,12.0,1
+bearing 1 (#14),10,19.0,1,18.0,2
+split ring (#19),21,66.0,1,48.0,3

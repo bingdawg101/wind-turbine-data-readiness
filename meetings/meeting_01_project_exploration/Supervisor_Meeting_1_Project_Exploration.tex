@@ -1,0 +1,313 @@
+% Supervisor Meeting 1 -- Project exploration document
+% Compile from this folder:  TEXINPUTS=".:../../logbook/Templates:" latexmk -pdf Supervisor_Meeting_1_Project_Exploration.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{../../logbook/Templates/mengproj}
+\usepackage{pgfgantt}
+\usepackage{pdflscape}
+\usepackage{graphicx}
+
+\renewcommand{\entrytype}{Supervisor meeting 1 -- exploration}
+\renewcommand{\entrydate}{16 October 2026}
+
+\begin{document}
+
+\entryheader{Supervisor meeting 1 \textperiodcentered{} Discussion document}{Wind Turbine Data Readiness for AI: Project Exploration}
+
+\begin{metatable}
+  Student      & \studentname \\
+  Supervisor   & \supervisorname \\
+  Module       & \modulecode\ MEng Research and Development Project (60 credits) \\
+  Brief        & Project ID 77 -- ``Wind Turbine Data Readiness for AI'' \\
+  Prepared     & 16 October 2026 \\
+  Status       & \textbf{Draft for discussion} -- everything here is a proposal to be challenged \\
+\end{metatable}
+
+\section{Purpose of this meeting}
+
+I would like to agree, with your input, (i) the \textbf{shape and scope} of the project, (ii) which \textbf{datasets} to build on, and (iii) the \textbf{ground rules} for working (data access, version control, meeting rhythm). I have explored the brief, the module documents, your \texttt{Durham-SQL-access} repository and the database itself, and I have a concrete concept to propose rather than a blank page.
+
+\begin{callout}
+\textbf{Headline proposal.} Build a modular, reproducible Python toolkit that \emph{detects} data errors in wind turbine SCADA logs and \emph{reports} them in an actionable way, then \emph{quantify how much each error type damages} a machine-learning fault detector, and which remediation recovers the most performance. The experiments use \textbf{controlled error injection} (known ground truth) and are confirmed on \textbf{real labelled fault events} already held in the database.
+\end{callout}
+
+\section{My understanding of the brief}
+
+The brief asks for four things, in order of priority:
+\begin{enumerate}
+  \item A \textbf{literature review} on the nature of SCADA data errors.
+  \item \textbf{Tools to identify} those errors (Python, Pandas, SQL acquisition).
+  \item \textbf{Actionable reporting} of the errors found.
+  \item \emph{Time permitting:} what \textbf{actions to take} on erroneous data.
+\end{enumerate}
+My concept covers all four and adds a fifth element, \textbf{measuring impact on downstream AI}, which I believe is what ``readiness for AI'' ultimately means: data is ``ready'' if its defects do not change what a model learns.
+
+\section{What I found: the data infrastructure}
+
+I connected with the read-only login in the supplied \texttt{sql\_cred.json} and inspected the schema (metadata queries only, no bulk downloads). Row counts below are the server's own estimates and are approximate.
+
+{\small
+\begin{longtable}{@{}p{3.5cm}p{0.9cm}p{3.5cm}p{0.9cm}p{5.2cm}@{}}
+\toprule
+\textbf{Dataset} & \textbf{Turb.} & \textbf{Date range} & \textbf{Cols} & \textbf{Notes} \\
+\midrule
+Penmanshiel (Cubico) & 14 & Jun 2016 -- Dec 2022 & 301 & $\approx$4.7\,M rows; alarm log ($\approx$0.85\,M); static turbine data \\
+Kelmarsh (Cubico) & 6 & Jan 2016 -- Dec 2022 & 300 & $\approx$1.7\,M rows; alarm log; Senvion MM92, 2050\,kW, 78.5\,m hub, 92\,m rotor \\
+EngieGreen (LHB) & 4 & Dec 2012 -- Jan 2018 & 138 & $\approx$1.0\,M rows; variable descriptions \\
+OpenEDP & 4 & 2017 (one year) & 83 & $\approx$0.2\,M rows; \textbf{component failure table}, logs, met mast \\
+CARE-to-Compare A & 5 & Jan 2022 -- Nov 2023 & 86 & $\approx$1.1\,M rows; \textbf{labelled events}; feature descriptions \\
+CARE-to-Compare B & 9 & Jan 2022 -- Feb 2024 & 257 & $\approx$0.7\,M rows; labelled events \\
+CARE-to-Compare C & 22 & Jan 2022 -- Jan 2024 & 957 & $\approx$1.5\,M rows; labelled events \\
+\bottomrule
+\end{longtable}}
+
+\textbf{Why this matters for the concept.}
+\begin{itemize}
+  \item The \textbf{CARE-to-Compare} tables contain event tables with labelled \emph{anomaly} periods (e.g.\ transformer failure, gearbox failure, generator bearing failure, hydraulic group), plus \texttt{train\_test} and \texttt{status\_type\_id} columns in the SCADA tables. That is ready-made \emph{ground truth} for testing impact on fault detection.
+  \item \textbf{Kelmarsh/Penmanshiel} have 300+ named signals, multi-year coverage and alarm logs: ideal for \emph{physics-based} consistency checks and for studying how operational states contaminate ``normal'' data.
+  \item \textbf{OpenEDP} has an explicit failure table (component, timestamp, remark) as a second source of labels.
+  \item Together they span \textbf{different manufacturers, sensor sets and logging conventions}, which allows a genuine \emph{generalisation} claim (does the toolkit work across farms, not just one?).
+\end{itemize}
+
+\subsection*{Observations to check (possible data-quality findings in their own right)}
+\begin{itemize}
+  \item First timestamps such as \texttt{23:00} (EngieGreen: 31 Dec 2012 23:00; CARE B: 1 Jan 2022 23:00) hint at \textbf{time-zone / UTC handling}; I need to confirm.
+  \item In CARE-to-Compare A the event table references asset IDs (e.g.\ 0, 11, 21) while the SCADA table reports 5 distinct \texttt{asset\_id} values: \textbf{how asset identifiers map between tables needs confirming} before I use the labels.
+  \item Event dates in the CARE event tables are stored as text (\texttt{dd.mm.yyyy hh:mm}), while SCADA timestamps are native datetimes: a classic join-error risk.
+  \item Sensor names in CARE are anonymised (\texttt{sensor\_5\_avg}, \dots) and need the feature-description tables to interpret physically.
+\end{itemize}
+
+\subsection*{A first look at real data (one turbine, Jan--Mar, per dataset)}
+To check that the idea is grounded, I pulled one turbine for one quarter from four of the datasets and computed basic quality statistics (no cleaning applied; values exactly as stored).
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.4cm}rrrrX@{}}
+\toprule
+\textbf{Turbine / period} & \textbf{Rows} & \textbf{Dup.} & \textbf{Null\,\%} & \textbf{$P<0$\,\%} & \textbf{Notes} \\
+\midrule
+Penmanshiel T01, 2017 Q1 & 12\,817 & 0 & 0.17 & 12.3 & Complete 10-min grid; max 2061\,kW \\
+Kelmarsh T1, 2017 Q1 & 12\,817 & 0 & 4.69 & 7.6 & Highest null fraction; max 2076\,kW \\
+EngieGreen R80711, 2015 Q1 & 12\,817 & 6 & 0.00 & 15.3 & Duplicates hide $\geq$6 gaps; max 2051\,kW \\
+CARE-A asset 10, 2022 Q1 & 12\,804 & 6 & 0.00 & 0.0 & 13 rows short of grid; \textbf{power normalised} (max 0.98) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\linewidth]{figures/power_curves_raw.png}
+\end{center}
+{\small\textbf{Figure 1.} Raw power curves (10-min averages, as stored) for the four samples. Visible features include isolated points at high wind with low or zero power, a dense line at zero power across all wind speeds, an off-curve cluster near 5\,m/s in EngieGreen, and differing scales (CARE power is normalised).}
+
+\textbf{What this tells me:}
+\begin{itemize}
+  \item The data are on a regular 10-minute grid, but \textbf{duplicates, short gaps, nulls and scale differences} are already present between datasets.
+  \item Many ``anomalies'' are \textbf{not errors}: negative power at low wind is normal auxiliary consumption, and zero power at good wind speed can be a genuine stop, curtailment or maintenance. A good tool must \emph{classify} suspicious points (sensor error, operational state, or genuine behaviour), not just flag them. This is where the engineering judgement matters, and it is a strong theme for the dissertation.
+  \item Points far from the curve (e.g.\ 500--1100\,kW at 20+\,m/s) are candidates for \emph{spikes} or timestamp/sensor misalignment, which the injection experiments can mimic with known severity.
+\end{itemize}
+\emph{Caveat:} one turbine-quarter per dataset is a sample, not a conclusion; percentages are descriptive only.
+
+\subsection*{Your repository \texttt{Durham-SQL-access}}
+\texttt{power\_curve.py} gives me working access (\texttt{get\_power}, \texttt{get\_turbine\_list}, \texttt{farm\_date\_range}) and \texttt{sql\_colmap.json} harmonises the key column names across the seven tables. I plan to build on this with a small \textbf{data-access layer} that (a) caches pulls locally (Parquet) so the shared server is not hit repeatedly, (b) uses parameterised queries, and (c) \textbf{never prints or commits credentials}. \emph{Question: is it acceptable for me to cache extracts locally and keep the credentials file out of my own repository?}
+
+\section{Proposed project concept}
+
+\subsection{Working title}
+\textbf{Wind Turbine SCADA Data Quality: Detecting Errors and Quantifying Their Impact on Machine-Learning Fault Detection.}
+
+\subsection{Aim}
+To develop and validate tools that identify errors in wind turbine SCADA data, report them in an actionable form, and quantify how those errors (and their remediation) affect the performance of machine-learning fault detection.
+
+\subsection{Research questions}
+\begin{tabularx}{\linewidth}{@{}p{0.9cm}X@{}}
+\toprule
+\textbf{RQ1} & What types of error occur in wind turbine SCADA data, and how can they be characterised (taxonomy from literature and from the Durham datasets)? \\
+\textbf{RQ2} & How accurately can rule-based, statistical and physics-informed detectors identify each error type (precision/recall against injected and real errors)? \\
+\textbf{RQ3} & How much does each error type, at each severity, degrade a standard normal-behaviour fault-detection model? \\
+\textbf{RQ4} & Which remediation (removal/masking, interpolation, robust training, flag-and-keep) recovers the most performance, and at what cost? \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Working hypotheses (to be tested, not assumed)}
+\begin{itemize}
+  \item \textbf{H1} Errors that bias a model's target or key drivers (drift, offsets, stuck sensors) harm fault detection more than random missingness of equal size.
+  \item \textbf{H2} Simple rules catch gross errors (out-of-range, gaps, duplicates), but subtle errors (slow drift, partial flatlines, curtailment) need physics-informed or cross-turbine checks.
+  \item \textbf{H3} For large contiguous gaps, masking/removal outperforms naive interpolation; for scattered gaps, interpolation is competitive.
+\end{itemize}
+
+\subsection{Error taxonomy (starting hypothesis, to be refined by the literature review)}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}Xp{3.6cm}@{}}
+\toprule
+\textbf{Family} & \textbf{Examples} & \textbf{Detection idea} \\
+\midrule
+Completeness & Missing rows, null values, truncated periods & Expected-interval grid; null/gap statistics \\
+Timestamp integrity & Duplicates, non-monotonic, irregular step, DST/UTC shifts, clock drift & Interval analysis; cross-turbine alignment \\
+Validity / range & Impossible or sentinel values, power above rated, negative wind speed & Engineering limits from static data \\
+Sensor faults & Stuck/frozen, spikes, drift, offset/bias, rising noise & Run-length, robust z-score, rolling residuals \\
+Operational state contamination & Curtailment, derating, stops, maintenance, alarm periods inside ``normal'' data & Power-curve envelope, alarm/status join \\
+Cross-signal consistency & Power vs wind vs pitch vs rotor speed; temperature vs load & Physics-informed residuals \\
+Cross-turbine / cross-farm & One turbine deviating from its peers; unit or scaling mismatches & Peer comparison; distribution checks \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Method in five stages}
+\begin{enumerate}[label=\textbf{S\arabic*.}]
+  \item \textbf{Acquire and profile.} Cached, reproducible extraction; automated profile of completeness, timestamps and ranges per turbine and farm.
+  \item \textbf{Detect.} A modular detector library (one module per error family) producing per-turbine, per-signal, per-time flags with a severity score.
+  \item \textbf{Report.} An actionable quality report (what, where, when, how bad, suggested action) as tables and plots, plus a summary \emph{data-readiness score}.
+  \item \textbf{Validate by controlled injection.} Take a verified-clean subset, inject known errors at known rates and severities, and measure detector precision and recall per error type. Confirm on real labelled events and alarm logs.
+  \item \textbf{Measure impact and remediation.} Train a normal-behaviour model (e.g.\ predict a component temperature from wind speed, power and ambient temperature; linear model and gradient-boosted/random forest as baselines) on: \textbf{clean}, \textbf{corrupted} and \textbf{corrupted-then-remediated} data; compare fault-detection performance using the real labelled events.
+\end{enumerate}
+
+\begin{callout}
+\textbf{Why controlled injection is the key design choice.} Real SCADA data does not tell me which errors it contains, so impact cannot be measured cleanly. Injecting errors with known type, rate and severity into clean data gives exact ground truth, repeatable experiments and a proper experimental design (error type $\times$ severity $\times$ remediation), while the real labelled events keep the result honest.
+\end{callout}
+
+\subsection{Where my mechanical engineering background adds value}
+Physics-informed checks (power curve, cut-in/rated/cut-out behaviour, rotor-speed and pitch relationships, thermal behaviour of gearbox/generator vs load), engineering judgement on what is a \emph{sensor error} versus \emph{genuine turbine behaviour} (e.g.\ curtailment, icing, stop events), and interpretation of results in terms of turbine health rather than only statistics.
+
+\subsection{Deliverables}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{1cm}X@{}}
+\toprule
+\textbf{D1} & Cached data-access layer (documented, credentials-safe) \\
+\textbf{D2} & Error taxonomy with literature evidence (feeds the literature review) \\
+\textbf{D3} & Detector library + per-turbine data-quality report \\
+\textbf{D4} & Error-injection framework (parameterised, seeded, reproducible) \\
+\textbf{D5} & Detector validation results (precision/recall per error type and severity) \\
+\textbf{D6} & Impact study: model performance under each error type and severity \\
+\textbf{D7} & Remediation comparison and practical recommendations \\
+\textbf{D8} & Version-controlled, tested, documented code repository \\
+\textbf{D9} & Dissertation, poster and oral (final pack) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Scope control}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.4cm}X@{}}
+\toprule
+\textbf{Must} & Taxonomy; detectors for $\approx$6--8 error types; quality report; injection framework; detector validation; impact study on \textbf{one} fault-detection setup \\
+\textbf{Should} & Second farm for generalisation; remediation comparison; data-readiness score \\
+\textbf{Could} & Second model family; simple HTML/dashboard report; automatic remediation suggestions \\
+\textbf{Won't} (out of scope) & Real-time/streaming pipelines; deep-learning state of the art; vibration/CMS data; root-cause diagnosis \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Fallback.} If the impact study runs short, stages S1--S4 plus a smaller impact experiment on a single error type and a single farm still make a complete, defensible project.
+
+
+
+\section{Timeline against the official deadlines}
+
+The project timetable fixes: compliance pack \textbf{9 Nov}, draft proposal \textbf{7 Dec}, proposal and PM review plus literature review \textbf{1 Feb}, \textbf{``conclude experiments or computations'' on 26 Feb}, outline report \textbf{8 Mar}, final pack \textbf{26 Apr}, poster display 28 Apr. The 26 Feb cut-off is the real constraint: \textbf{about 19 weeks from now to finish all computations}, so the injection framework and baseline model must start well before February.
+
+Key milestones: compliance pack (9 Nov), draft proposal (7 Dec), proposal and literature review (1 Feb), computations end (26 Feb), outline report (8 Mar), final pack (26 Apr). A draft Gantt chart is on the last page (Appendix A); it will be refined and become the Gantt for the Draft Research Proposal (Task 2).
+
+\section{How this maps to the marking criteria}
+
+I read the module marking matrix and designed the project around it, without assuming any particular mark.
+\begin{itemize}
+  \item \textbf{Depth and Rigour (40\%).} The top bands reward an \emph{original contribution}, critical technical analysis and results that can be trusted. Controlled injection plus real labelled validation, with uncertainty and sensitivity analysis, targets exactly this.
+  \item \textbf{Report Presentation (20\%).} Reproducibility is explicitly rewarded: seeded experiments, version control, documented settings, a data-source register and a decision log.
+  \item \textbf{Oral (25\%).} Probes understanding of the methods; I will keep models simple enough to explain and defend in depth.
+  \item \textbf{Research Proposal and PM Review (10\%).} Rewards initiative, planning, and reflection on environmental/societal impact, EDI, quality management, commercialisation, team performance and ethics. The data-quality angle has natural links to each (e.g.\ better maintenance decisions, open data, quality management systems, a commercialisable tool).
+  \item \textbf{Independence.} Higher bands reflect leading the direction with little reliance on the supervisor; I will bring options and evidence to each meeting.
+\end{itemize}
+
+\section{Compliance, ethics and risk (Task 1, due 9 Nov)}
+\begin{itemize}
+  \item The project is \textbf{computational}, using \textbf{existing datasets} with no human participants; I expect a low-risk EC2 ethics form and a risk assessment dominated by display-screen/workstation factors. \emph{To confirm with you before I draft the forms.}
+  \item \textbf{Data governance:} check licence/terms of each dataset (some are published open datasets) and the Durham server's acceptable-use expectations; do not redistribute raw data or credentials.
+  \item \textbf{Intellectual property:} confirm who owns tools built on Durham data and whether code can be published.
+\end{itemize}
+
+\section{Risks and mitigations}
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}p{1.6cm}X@{}}
+\toprule
+\textbf{Risk} & \textbf{Rating} & \textbf{Mitigation} \\
+\midrule
+Scope creep across 7 tables and 300+ signals & High & Fix 6--8 error types and 1--2 datasets by end of November; MoSCoW list above \\
+26 Feb computation cut-off & High & Start injection framework in December; weekly milestones; fallback scope \\
+Server load / slow queries & Medium & Cache extracts to Parquet; query by turbine and date range \\
+Null or messy impact result & Medium & Design experiments so any outcome is informative (which errors matter, which do not) \\
+Label ambiguity (asset-ID mapping, timestamps) & Medium & Validate label joins early; document in decision log \\
+Solo-project workload alongside other modules & Medium & Weekly plan, logbook, regular supervisor check-ins \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Questions for you}
+\begin{enumerate}
+  \item Is the \textbf{scope} right (taxonomy, detectors, report, injection validation, impact study)? What would you cut or add?
+  \item Which \textbf{datasets} should be primary? My suggestion: CARE-to-Compare for labelled impact experiments, Kelmarsh or Penmanshiel for physics-based checks and generalisation.
+  \item May I \textbf{cache extracts locally}, and are there limits on server usage?
+  \item Preferred \textbf{downstream model} and fault target (component/temperature) for the impact study?
+  \item Do you already know of \textbf{known issues} in these datasets that I should look for (and are any studies at Durham I should read)?
+  \item Do you see \textbf{publication potential} (paper, conference) and how would that affect the code and data release?
+  \item Preferences for \textbf{version control} (GitHub, Durham GitLab) and code ownership/licensing?
+  \item Is access to \textbf{Hamilton} (HPC) sensible, or will a standard PC/E266 machine suffice?
+  \item What is your preferred \textbf{meeting rhythm and format} (weekly, in person; what you want to see beforehand)?
+  \item How would you like me to \textbf{record and share} work between meetings (logbook PDFs, repository, short written update)?
+\end{enumerate}
+
+\section{First four weeks if you agree}
+\begin{tabularx}{\linewidth}{@{}p{2.6cm}X@{}}
+\toprule
+\textbf{Week of} & \textbf{Planned work} \\
+\midrule
+12 Oct & Supervisor meeting 1; start logbook; scope sign-off \\
+19 Oct & Data-access layer; cached extracts for 2--3 turbines; start literature review (error taxonomy papers) \\
+26 Oct & Automated data profile (gaps, duplicates, ranges, timestamps); draft risk assessment and EC2 \\
+2 Nov & Literature review session; compliance forms signed by supervisor; submit pack by 9 Nov \\
+\bottomrule
+\end{tabularx}
+
+\section{Starting reading list (to verify and extend)}
+\emph{These are leads from the brief and from the datasets themselves; I will check the full citations and relevance before relying on them.}
+\begin{itemize}
+  \item Shadi, Mirshekali and Shaker (2025), \textit{Explainable AI for energy systems maintenance}, Renew.\ Sustain.\ Energy Rev.\ 216:115668 (given in the brief).
+  \item The CARE-to-Compare benchmark dataset and its scoring approach (documentation and associated paper).
+  \item The Kelmarsh and Penmanshiel open SCADA data descriptions (Cubico) and the EDP open data release.
+  \item IEC 61400-12-1 (power performance measurement) as the reference for power-curve behaviour.
+  \item Literature on SCADA data cleaning, outlier/curtailment filtering, normal-behaviour modelling and condition monitoring of wind turbines.
+\end{itemize}
+
+
+\begin{landscape}
+\thispagestyle{empty}
+\section*{Appendix A: Draft Gantt chart (diamonds = deadlines: 9 Nov, 7 Dec, 1 Feb, 26 Feb, 8 Mar, 26 Apr)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{ganttchart}[
+  hgrid, vgrid={*{0}{}, dotted},
+  x unit=0.30cm, y unit title=0.55cm, y unit chart=0.55cm,
+  title height=1, bar height=0.55, bar/.append style={fill=duruni!80, draw=duruni},
+  milestone/.append style={fill=tagMEET, draw=tagMEET},
+  title label font=\scriptsize\bfseries, bar label font=\scriptsize, milestone label font=\scriptsize,
+  group label font=\scriptsize\bfseries]{1}{29}
+  \gantttitle{Oct}{3}\gantttitle{Nov}{4}\gantttitle{Dec}{5}\gantttitle{Jan}{4}\gantttitle{Feb}{4}\gantttitle{Mar}{5}\gantttitle{Apr}{4}\\
+  \ganttbar{Compliance pack, setup}{1}{5} \ganttmilestone{}{5}\\
+  \ganttbar{Data access + profiling (S1)}{1}{7}\\
+  \ganttbar{Literature review (RQ1)}{3}{16} \ganttmilestone{}{17}\\
+  \ganttbar{Taxonomy + detectors v1 (S2)}{6}{12}\ganttmilestone{}{9}\\
+  \ganttbar{Physics checks + report (S2--S3)}{11}{16}\\
+  \ganttbar{Injection framework + validation (S4)}{13}{18}\\
+  \ganttbar{Impact study (S5, RQ3)}{15}{20}\\
+  \ganttbar{Remediation (RQ4)}{18}{20}\ganttmilestone{}{20}\\
+  \ganttbar{Analysis, figures, outline}{19}{22}\ganttmilestone{}{22}\\
+  \ganttbar{Dissertation writing}{21}{29}\\
+  \ganttbar{Poster and oral prep}{26}{29}\ganttmilestone{}{29}
+\end{ganttchart}}
+\end{center}
+{\small Week 1 = w/c 12 Oct 2026; week 29 = w/c 26 Apr 2027. Weeks over Christmas and any other module commitments are not yet reflected; to be adjusted with you.}
+
+\end{landscape}
+
+\end{document}

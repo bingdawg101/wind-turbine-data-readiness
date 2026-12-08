@@ -1,0 +1,119 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+
+\renewcommand{\entrytype}{Work session}
+\renewcommand{\entrydate}{28 October 2026}
+
+\begin{document}
+
+\entryheader{Work session 003}{Initial data exploration: what is in CARE to Compare Wind Farm A}
+
+\begin{metatable}
+  Date          & 28 October 2026 \\
+  Time          & 8 hours \\
+  Location      & Bill Bryson Library, Durham University \\
+  Related task  & Meeting 01 action 1: explore the database to learn its structure and format \\
+  Tags          & \act{DATA} \act{CODE} \act{LEARN} \\
+\end{metatable}
+
+\section*{Objective}
+Complete the first action from Meeting 01: get to know the structure and format of the project data before designing any fault checks. I started with the labelled dataset chosen as provisional primary data (decision D-003), CARE to Compare Wind Farm A, and with one turbine (asset 0).
+
+\section*{Work done}
+\begin{tabularx}{\linewidth}{@{}p{1.6cm}Xp{1.4cm}@{}}
+\toprule
+Tag & What I did & \\
+\midrule
+\act{CODE} & Connected to the \texttt{CAREtoCompare} database from a Jupyter notebook using SQLAlchemy and pandas, with credentials read from a local file that is excluded from version control. & \\
+\act{DATA} & Read the event table (\texttt{WFA\_event\_info}) and the sensor description table (\texttt{WFA\_feature\_description}). & \\
+\act{DATA} & Loaded all SCADA rows for asset 0 from \texttt{WFA\_scada} and looked at the columns and first rows. & \\
+\act{CODE} & Investigated duplicate timestamps, split the rows into segments using the \texttt{id} column, and wrote a small \texttt{integrity()} function to measure each segment's coverage and gaps. & \\
+\act{DATA} & Compared the segments with asset 0's labelled events. & \\
+\bottomrule
+\end{tabularx}
+
+\section*{What the data contains}
+\subsection*{Three tables}
+\begin{itemize}
+  \item \textbf{\texttt{WFA\_scada}} holds the measurements. Each row is a 10-minute record with 86 columns: \texttt{time\_stamp}, \texttt{asset\_id} (the turbine), \texttt{id} (a row counter), \texttt{train\_test} (whether the row is training or prediction data), \texttt{status\_type\_id} (the recorded turbine status) and the sensor values.
+  \item \textbf{\texttt{WFA\_feature\_description}} explains the anonymised sensor names. It lists 54 sensors with a description, unit, the statistics stored, and flags for angles and counters.
+  \item \textbf{\texttt{WFA\_event\_info}} lists the labelled events: turbine, event ID, label, start and end time, start and end row \texttt{id}, and a fault description.
+\end{itemize}
+
+\subsection*{What is being recorded}
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}X@{}}
+\toprule
+Group & Signals \\
+\midrule
+Wind and environment & Measured wind speed; estimated wind speed; absolute and relative wind direction; ambient temperature. \\
+Turbine position and rotation & Pitch angle; nacelle direction; rotor speed; generator speed. \\
+Drivetrain temperatures & Gearbox high-speed-shaft bearing; gearbox oil; generator bearings (drive end and non-drive end); stator windings (three phases). \\
+Other temperatures & Hub and top nacelle controllers; nacelle; nose cone; split ring chamber; busbar; hydraulic oil; converter and IGBT components; high-voltage transformer (three phases). \\
+Electrical & Grid power; possible active power; grid reactive power; possible capacitive and inductive reactive power; current and voltage in each phase; grid frequency; phase displacement. \\
+Energy per interval & Active and reactive energy, split by generator state (disconnected, delta, star), plus totals. \\
+\bottomrule
+\end{tabularx}
+
+Most sensors store only a 10-minute average. Wind speed, pitch angle, generator speed, rotor speed and the power channels also store the maximum, minimum and standard deviation.
+
+\subsection*{The labelled events}
+There are 22 events across five turbines (assets 0, 10, 11, 13 and 21): 12 anomalies and 10 labelled normal. The anomalies are hydraulic group (6), generator bearing failure (2), gearbox failure (2), gearbox bearings damaged (1) and transformer failure (1). Asset 0 has five events: three anomalies and two normal.
+
+\section*{Results and observations (asset 0)}
+\begin{itemize}
+  \item \textbf{Duplicate timestamps are mostly structural.} Asset 0 has 177,866 duplicated timestamps. The \texttt{id} counter restarts several times, and splitting on those restarts gives five segments of about a year each, which overlap in time.
+  \item \textbf{Each segment's dates contain one of asset 0's five events.} The rows at an event's start and end therefore need to be found within the right segment, because the same \texttt{id} occurs in all five. I spot-checked one: in segment 0, \texttt{id} 52436 is 6 August 2023 06:10, which matches the start of event 0, and that row is marked \texttt{prediction}.
+  \item \textbf{Coverage is high, but gaps exist.} See the table below. The \texttt{id} counter carries on across a time gap (for example 47988 to 47989 across a 12 h 10 min gap), so row numbers alone do not reveal missing time.
+  \item \textbf{One repeated hour.} Segment 3 repeats 02:00 to 02:50 on 27 March 2022 with different measured values, so these are not copied rows. This accounts for its 6 duplicates.
+  \item \textbf{Other format points.} Event dates are stored as text (\texttt{dd.mm.yyyy hh:mm}) while SCADA timestamps are datetimes. Grid power is described in kW but values are small fractions (for example 0.207), which suggests scaling that I need to understand.
+\end{itemize}
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrllrrrr@{}}
+\toprule
+Seg. & Rows & Start & End & Dup. & Gaps & Longest gap & Missing \\
+\midrule
+0 & 54,986 & 4 Aug 2022 & 24 Aug 2023 & 0 & 18 & 13 h 00 & 0.82\% \\
+1 & 55,003 & 24 Apr 2022 & 13 May 2023 & 0 & 11 & 13 h 00 & 0.49\% \\
+2 & 53,702 & 12 Oct 2022 & 22 Oct 2023 & 0 & 19 & 12 h 20 & 0.55\% \\
+3 & 54,744 & 1 Jan 2022 & 18 Jan 2023 & 6 & 11 & 13 h 00 & 0.48\% \\
+4 & 54,042 & 7 Jun 2022 & 19 Jun 2023 & 0 & 10 & 13 h 00 & 0.45\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Problems, decisions and rationale}
+\begin{itemize}
+  \item \textbf{Problem:} a naive duplicate check suggested a large data error. \textbf{Response:} examined the \texttt{id} column and split the rows into segments. \textbf{Why:} removing duplicates without understanding them would have discarded most of the data.
+  \item \textbf{Problem:} no column visible in the output names the segment. \textbf{Response:} derived a segment number from \texttt{id} restarts. \textbf{Why:} it is the simplest way to separate them for now, but it relies on row order, so it needs checking.
+\end{itemize}
+
+\section*{Checks and validation}
+Spot check of one event start against its row \texttt{id}, described above. The segment method and the other turbines were not checked in this session.
+
+\section*{Outputs and evidence}
+\begin{itemize}
+  \item Files: \texttt{Data Exploration/explore.ipynb} (file last saved 25 October 2026, 21:17).
+  \item Data sources used: \texttt{CAREtoCompare} database: \texttt{WFA\_scada} (asset 0 only), plus the Farm A event and feature description tables.
+  \item Version control: none yet.
+\end{itemize}
+
+
+\section*{Decision log and professional review (optional)}
+\begin{itemize}
+  \item Decision log entry added? No.
+  \item Notes for the Professional Review: none.
+\end{itemize}
+
+\section*{Next steps}
+\begin{enumerate}
+  \item Extend the integrity checks from asset 0 to all five turbines.
+  \item Confirm that the segment method separates the datasets correctly.
+  \item Establish what power scaling has been applied.
+  \item Begin looking for sensor faults such as frozen signals, as agreed in Meeting 01.
+\end{enumerate}
+
+\textbf{Raise with supervisor?} Why the same turbine appears in overlapping segments, and how timestamps should be treated.
+
+\end{document}

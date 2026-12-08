@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+
+\renewcommand{\entrytype}{Work session}
+\renewcommand{\entrydate}{3 November 2026}
+
+\begin{document}
+
+\entryheader{Work session 004}{Detailed data investigation across all CARE to Compare wind farms}
+
+\begin{metatable}
+  Date          & 3 November 2026 \\
+  Time          & Not recorded \\
+  Location      & Home, Durham \\
+  Related task  & Preparation for supervisor meeting 02; Meeting 01 scope (faults such as frozen sensors) \\
+  Tags          & \act{DATA} \act{CODE} \act{ADMIN} \\
+\end{metatable}
+
+\begin{callout}
+\end{callout}
+
+\section*{Objective}
+Find out what the data shows beyond the first look at asset 0 (session 003), focusing on the Meeting 01 question: what do real sensor faults look like, and what would a frozen-sensor check get wrong?
+
+\section*{Work done}
+\begin{tabularx}{\linewidth}{@{}p{1.6cm}Xp{2.1cm}@{}}
+\toprule
+Tag & What was done \\
+\midrule
+\act{ADMIN} & Set up the Durham VPN. Before connecting, the database server timed out from my home network. After connecting, traffic to the server went through the VPN tunnel and the database port accepted connections.  \\
+\act{DATA} & Downloaded all Wind Farm A SCADA rows to a local cache, so the server did not need repeated large queries. \\
+\act{CODE} & Wrote and ran Python scripts testing dataset structure, status, frozen runs, sensor relationships and training overlap. \\
+\act{DATA} & Ran lighter checks on Wind Farms B and C (status, overlap and timestamp agreement only). \\
+\act{LEARN} & Read the CARE to Compare paper and dataset page, to separate documented behaviour from new observations. \\
+\act{DATA} & Produced two figures for the supervisor meeting. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Key terms}
+\begin{itemize}
+  \item \textbf{Dataset:} one segment for one event, with about a year of training rows followed by prediction rows. One turbine has several, and they overlap in time.
+  \item \textbf{Status:} the \texttt{status\_type\_id} column. The paper defines 0 as normal operation, 3 as service and 4 as down due to a fault or other reasons.
+  \item \textbf{Status filter:} keeping only status 0 rows to represent normal behaviour.
+  \item \textbf{Run:} consecutive 10-minute rows with an identical value and no time gap. Six rows make one hour, and 36 rows make six hours.
+\end{itemize}
+
+\section*{Data covered}
+\begin{tabularx}{\linewidth}{@{}lrrX@{}}
+\toprule
+Farm & Datasets & Rows & Depth of analysis \\
+\midrule
+A & 22 & 1,196,747 & All tests in this entry \\
+B & 15 & 859,065 & Status, training overlap, timestamp agreement \\
+C & 58 & 3,187,136 & Status, training overlap, timestamp agreement \\
+\bottomrule
+\end{tabularx}
+
+Across the 95 datasets, each one matched exactly one labelled event. This supports the segment method from session 003 and matches the 95 datasets reported in the paper. It also settles the asset-ID question from Meeting 01 for these tables: turbine, row \texttt{id} and timestamp all agree with the event tables. In Farm A, 64.5\% of rows repeat a turbine and timestamp seen in another dataset, leaving 425,193 unique turbine-timestamps.
+
+\section*{Findings}
+
+\subsection*{1. Real stuck sensors pass the status filter}
+\textbf{Method.} Found the longest runs on each channel, compared the affected turbine with the other four at the same time, and searched temperature channels for physically implausible values.
+
+\textbf{Result.} On turbine 21 (dates as stored):
+\begin{itemize}
+  \item From 3 November 2022 20:20 to 4 November 08:10 (72 rows), wind speed is fixed at 0.4 m/s with zero standard deviation, and absolute wind direction is fixed at 282.1\textdegree. The other turbines average 3.8 to 4.9 m/s over the same period.
+  \item Generator bearing temperature reads exactly 205 \textdegree C from 2 November 2022 to 4 November 09:30, except for a gap of about 30 hours when there are no rows. Ambient temperature keeps changing, so not every channel is frozen.
+  \item On 2 November, 12:10 to 14:10, wind speed is fixed at 4.4 m/s. This looks plausible, since the other turbines average 4.4 to 4.6 m/s, so a range check would pass it. The zero standard deviation is what reveals it.
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../../analysis/exploration/meeting_2/fig2_turbine21_stuck_sensors.png}
+
+\small\textbf{Figure 1.} Turbine 21 compared with the other four turbines.
+\end{center}
+
+\textbf{Why it matters.} Eighty-nine status 0 rows read exactly 205 \textdegree C on this bearing and are marked as training data in all four turbine 21 datasets, so a status filter keeps them. A normal-behaviour model could then learn these readings as normal. Across turbines, 130 status 0 rows have zero wind speed standard deviation, and 122 of them are on turbine 21, so this could be a simple and useful check.
+
+\textbf{Wider pattern.} The exact value 205 appears on six temperature channels: both generator bearings, all three stator windings and the split ring chamber. In total, 997 rows have a temperature of at least 150 \textdegree C (turbine 10: 835; turbine 21: 141; turbine 0: 20; turbine 11: 1). On turbine 10, the non-drive-end bearing jumps from about 20 \textdegree C to 205 \textdegree C on 16 January 2023 with the generator stopped, and stays there for 587 consecutive rows (about four days). That is inside the labelled generator bearing failure (event 40).
+
+\textbf{Caution.} A fault code or sensor ceiling is my working explanation, not an established fact, because the same value on several channels suggests a coded or limit value rather than a true temperature. On turbine 10 the reading could be a consequence of the failure rather than an independent sensor fault.
+
+\subsection*{2. A simple frozen-sensor rule would flag healthy signals}
+\textbf{Method.} Flagged any row inside a run of six hours or more, then measured the flagged share per channel and wind-speed band. This used 333,167 rows that were status 0 and outside labelled anomaly windows. The two time-shifted datasets in finding 5 were excluded. Six hours is an illustrative threshold, not an optimised one.
+
+\begin{center}
+\includegraphics[width=\linewidth]{../../analysis/exploration/meeting_2/fig1_frozen_false_alarms.png}
+
+\small\textbf{Figure 2.} Share of rows flagged by a six-hour identical-value rule.
+\end{center}
+
+\textbf{Explanation.} These rows are not known to be healthy, so the percentages are flag rates that would mostly be false alarms, not measured false-alarm rates. The likely reasons below have not yet been tested:
+\begin{itemize}
+  \item \textbf{Low resolution:} grid frequency has only six distinct values, phase displacement nine, and temperatures are stored in 1 \textdegree C steps. A signal changing less than one step looks frozen.
+  \item \textbf{Idle turbine:} below 3 m/s, pitch angle (53\%) and nacelle direction (20\%) can legitimately stay still.
+  \item \textbf{Control limits:} rotor speed reaches 36\% above 13 m/s, plausibly because it is held near rated speed.
+  \item \textbf{Unused channels:} the two ``generator connected in star'' energy channels are always zero, so they carry no information.
+\end{itemize}
+Wind speed and grid power are rarely flagged, under 1\% in every band.
+
+\textbf{Why it matters.} One threshold cannot suit every channel. A check needs to account for each channel's resolution and the turbine's operating state, which supports testing across wind speeds as discussed in Meeting 01.
+
+\subsection*{3. Redundant signals give checks, but not at all wind speeds}
+\begin{itemize}
+  \item \textbf{Direction:} absolute minus relative wind direction equals nacelle direction within 0.2\textdegree\ in 99.8\% of rows. So the three channels contain only two independent signals, and a fault in one should break the relationship.
+  \item \textbf{Wind speed:} estimated wind speed exactly equals measured wind speed in 98.4\% of rows below 3 m/s, but only about 12\% above 11 m/s. A comparison between them can only be informative when the turbine is generating. The overall correlation (0.997) hides this.
+  \item \textbf{Energy totals:} total active and reactive energy equal the sum of their parts within 1 Wh in all 391,674 rows tested, and exactly in about 97\%. The remainder look like rounding.
+  \item \textbf{Power scaling:} the power cap of 0.9756 equals 2000/2050, and 0.4878 equals 1000/2050, which suggests power was divided by 2050. Energy was not scaled, so energy per interval can be converted to kW and compared with power multiplied by 2050. They agree with a correlation of 0.99997 and a median difference of 0.24 kW. Only 19 rows differ by more than 100 kW, and all of them directly follow data gaps.
+  \item \textbf{Reactive power:} the \texttt{sensor\_31} average exceeds its own maximum in about 80\% of rows. Multiplying the average by 2050 removes every such case, which suggests the average was scaled but its minimum and maximum were not. The dataset page already flags this channel's minimum, maximum and standard deviation as unreliable.
+\end{itemize}
+
+\subsection*{4. \texttt{train} rows are not all normal}
+\textbf{Method.} For each dataset, counted training rows falling inside a different dataset's labelled anomaly window on the same turbine, then counted how many of those are status 0.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Farm & Datasets affected & Largest share of training & Rows & Rows that are status 0 \\
+\midrule
+A & 11 of 22 & 12.4\% & 31,280 & 9,512 \\
+B & 2 of 15 & 8.5\% & 6,331 & 1 \\
+C & 21 of 58 & 17.8\% & 46,701 & 16,111 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Explanation.} Because datasets overlap, one dataset's training year can contain another's fault. A status filter removes most of this in Farm A, except on turbine 10, where 2,378 rows from event 40 are status 0. They stay in four training sets, at about 4.5\% of each.
+
+\textbf{Caution.} Row totals count the same physical row once per dataset that contains it. The Farm C figures are not reliable yet, because its worst-affected datasets are among those with the unexplained timestamp disagreement in finding 5.
+
+\subsection*{5. Overlapping datasets are not always identical}
+\textbf{Method.} Compared overlapping datasets for the same turbine at the same timestamp, then tried time offsets.
+\begin{itemize}
+  \item \textbf{Farm A:} every overlapping pair matches exactly, except pairs involving events 71 and 40 (the datasets starting 1 January 2022). Those rows are stamped exactly 24 hours later than the same rows elsewhere, with exact matches for 22,828 generating rows in event 71 and 22,275 in event 40.
+  \item \textbf{Farm B:} all 6 overlapping pairs agree.
+  \item \textbf{Farm C:} 24 of 64 overlapping pairs disagree. The offsets tried (up to two days) do not explain them, so this remains unresolved.
+\end{itemize}
+\textbf{Possible cause.} The paper says timestamps were shifted by a random number of years to anonymise the data, and the dataset page mentions leap-year side effects in one version. This could explain the Farm A offset, but it is unconfirmed. The server copy's version also needs confirming, because the authors recommend version 6, which corrects some labels.
+
+\subsection*{6. Status in Farm A follows the fault logbook, not live operation}
+\textbf{This is mostly documented, not a new discovery.} The paper says Farm A status comes from a fault logbook and advises checking power and wind speed as well. The dataset page says this status is intended for filtering training data and can be ignored when evaluating prediction windows.
+
+\textbf{What the data adds.}
+\begin{itemize}
+  \item All 10 normal windows are 100\% status 0. In 11 of 12 anomaly windows, status 4 covers at least 97\% of rows. So status would nearly reveal the label, and it must not be used as a model input in Farm A. This pattern is much weaker in B and C, where the median anomaly window is 95\% and 84\% status 0.
+  \item Of 24 status 4 periods, 19 last about 14 days, and 23 of 24 status 3 periods last about 3 days, which fits a fixed rule rather than observed turbine state. Thirteen of the 24 status 4 periods have no labelled event.
+  \item At 5 m/s or above, 89.8\% of status 3 and 4 rows are producing power, while 2.5\% of status 0 rows (4,715 of 185,845) produce almost nothing. Turbine 21 is status 0 with no generation throughout 31 October and 1 November 2022, in average winds of about 8 to 9 m/s.
+\end{itemize}
+
+\subsection*{7. Other observations}
+\begin{itemize}
+  \item \textbf{Site-wide outages:} gaps of about 12 hours on 5 and 6 July 2023 affect all five turbines, which points to a site-level or logging cause rather than the turbines themselves. These two gaps account for the largest missing share in any event window (event 38, 7.4\%, turbine 13).
+  \item \textbf{Label independence:} events 51 and 72 are overlapping gearbox events on turbine 21, so they may be one fault counted twice. Events 72 and 10 are gearbox failures on different turbines starting exactly 24 hours apart. Both need checking, because they affect how many independent faults can be used for validation.
+\end{itemize}
+
+\section*{Problems, decisions and rationale}
+\begin{itemize}
+  \item \textbf{Problem:} the server was unreachable from home. \textbf{Response:} set up the VPN. \textbf{Why:} the first connection attempts timed out on all ports tried, and access worked once the VPN was connected.
+  \item \textbf{Problem:} some early observations did not hold up. \textbf{Response:} dropped them. \textbf{Why:} inconsistent clock changes cannot be read from the calendar when dates have been shifted, and status patterns first thought to be a leak were documented by the authors.
+  \item \textbf{Problem:} an early statement that status filtering removes nearly all overlapping anomaly rows in Farm A was too broad. \textbf{Response:} recounted by dataset and corrected it. \textbf{Why:} turbine 10 is a clear exception.
+\end{itemize}
+
+\section*{Checks and validation}
+
+\begin{itemize}
+  \item All 95 datasets were matched to events on start and end row \texttt{id} and timestamp.
+  \item The 24-hour offset was found by exact row matching and supported by hourly wind correlation at that offset (1.0 for event 71; 0.976 for event 40, compared against turbine 0).
+  \item The power scaling was checked against the independent energy channel.
+  \item Figures were visually inspected after generation.
+  \item An evidence notebook reruns each data finding from the database and compares 148 values quoted in sessions 003 and 004 with the recalculated values, saving the comparison to \texttt{logbook\_number\_check.csv}. The first run found five mismatches, from wrong row counts and rounding. This entry was corrected, and the final run reproduced all 148. A few approximate statements, such as the length of the gap on turbine 21, are not in the check.
+\end{itemize}
+\textbf{Limits:} the notebook and scripts have not been independently reviewed, so agreement shows consistency rather than proof that the method is right. I should confirm the wording of the documentation directly. No model has been trained, so none of this yet shows an effect on fault detection.
+
+
+\section*{Outputs and evidence}
+\begin{itemize}
+  \item Evidence notebook, with saved outputs: \texttt{Data Exploration/meeting\_2/findings\_evidence.ipynb}. Sections 1 to 7 match findings 1 to 7 in this entry.
+  \item Number check: \texttt{Data Exploration/meeting\_2/logbook\_number\_check.csv}
+  \item Figures: \texttt{fig1\_frozen\_false\_alarms.png} and \texttt{fig2\_turbine21\_stuck\_sensors.png}, in the same folder and generated by the notebook. In this entry they appear as Figure 2 and Figure 1 respectively.
+  \item Earlier exploratory scripts: \texttt{Data Exploration/meeting\_2/scripts/}
+  \item Local data extract: \texttt{Data Exploration/meeting\_2/cache/} (139 MB), not for version control.
+  \item Data sources used: \texttt{CAREtoCompare} database: \texttt{WFA\_scada}, \texttt{WFB\_scada}, \texttt{WFC\_scada}, the three event tables, and the Farm A feature description table.
+  \item Documentation: C.\ G\"uck, C.\ M.\ A.\ Roelofs and S.\ Faulstich, \emph{CARE to Compare: A real-world dataset for anomaly detection in wind turbine data}, \url{https://arxiv.org/abs/2404.10320}; dataset record \url{https://zenodo.org/records/14006163}.
+  \item Version control: none yet.
+\end{itemize}
+
+
+\section*{Decision log and professional review (optional)}
+\begin{itemize}
+  \item Decision log entry added? No. Candidate decisions to discuss first: exclude status as a Farm A model input; make frozen checks depend on channel and operating state.
+  \item Notes for the Professional Review: the consequence of a wrong check, since bad readings labelled normal could affect maintenance decisions (raised in Meeting 01).
+\end{itemize}
+
+\section*{Next steps}
+\begin{enumerate}
+  \item Rerun the evidence notebook, reproduce the key numbers myself, and complete the verification section above.
+  \item Read the paper and dataset notes directly, including the sections on status, event labels and anonymisation.
+  \item Resolve the Farm C disagreement and check the server's dataset version.
+  \item Define a first frozen-sensor check using channel resolution, operating state and standard deviation, then test it by injecting known errors.
+  \item Add the agreed decisions to the decision log and update the data-source register.
+\end{enumerate}
+
+\textbf{Raise with supervisor?} Is 205 \textdegree C a known fault or ceiling code for this turbine type? Which dataset version is on the server? Should detection rules be judged per operating state? Is keeping a local data extract acceptable (asked in the Meeting 01 agenda; no answer recorded)?
+
+\end{document}

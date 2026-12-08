@@ -1,0 +1,74 @@
+feature,description,episodes,median_step_sd,same_sign_over_1sd
+sensor_43_avg,Nacelle temperature [avg],7,-0.88,2
+wind_speed_4_avg,Estimated windspeed [avg],7,0.63,1
+sensor_7_avg,Temperature in the top nacelle controller [avg],7,-0.61,2
+power_29_std,Possible grid active power [std],7,0.55,2
+wind_speed_3_avg,Windspeed [avg],7,0.5,0
+sensor_6_avg,Temperature in the hub controller [avg],7,0.43,2
+power_29_min,Possible grid active power [min],7,0.38,1
+power_29_max,Possible grid active power [max],7,0.37,1
+power_29_avg,Possible grid active power [avg],7,0.3,2
+sensor_44,Active power - generator disconnected,7,-0.22,1
+sensor_32_avg,Averaged voltage in phase 1 [avg],7,0.2,1
+wind_speed_3_max,Windspeed [max],7,0.19,1
+sensor_33_avg,Averaged voltage in phase 2 [avg],7,0.17,0
+sensor_1_avg,Wind absolute direction [avg],7,-0.14,0
+sensor_34_avg,Averaged voltage in phase 3 [avg],7,0.12,1
+wind_speed_3_min,Windspeed [min],7,0.1,1
+sensor_2_avg,Wind relative direction [avg],7,-0.05,0
+wind_speed_3_std,Windspeed [std],7,0.04,2
+sensor_50,Total active power,7,-0.01,1
+sensor_47,Reactive power - generator disconnected,7,-0.01,0
+power_30_min,Grid power [min],7,-0.01,0
+sensor_23_avg,Averaged current in phase 1 [avg],7,0.01,0
+sensor_24_avg,Averaged current in phase 2 [avg],7,0.01,0
+sensor_31_max,Grid reactive power [max],7,-0.0,0
+sensor_35_avg,Temperature measured by the IGBT-driver on the rotor side inverter phase1 [avg],7,0.0,0
+sensor_31_avg,Grid reactive power [avg],7,-0.0,0
+sensor_31_min,Grid reactive power [min],7,0.0,0
+sensor_31_std,Grid reactive power [std],7,0.0,0
+sensor_0_avg,Ambient temperature [avg],7,0.0,0
+sensor_41_avg,Temperature oil in hydraulic group [avg],7,0.0,0
+sensor_36_avg,Temperature measured by the IGBT-driver on the rotor side inverter phase2 [avg],7,0.0,0
+sensor_37_avg,Temperature measured by the IGBT-driver on the rotor side inverter phase3 [avg],7,0.0,0
+sensor_38_avg,Temperature in HV transformer phase L1 [avg],7,0.0,0
+sensor_39_avg,Temperature in HV transformer phase L2 [avg],7,0.0,0
+sensor_40_avg,Temperature in HV transformer phase L3 [avg],7,0.0,0
+sensor_42_avg,Nacelle direction [avg],7,0.0,0
+sensor_45,Active power - generator connected in delta,7,0.0,0
+sensor_48,Reactive power - generator connected in delta,7,0.0,0
+sensor_51,Total reactive power,7,-0.0,0
+sensor_52_avg,Rotor rpm [avg],7,0.0,0
+sensor_52_max,Rotor rpm [max],7,0.0,0
+sensor_52_min,Rotor rpm [min],7,0.0,0
+sensor_52_std,Rotor rpm [std],7,0.0,0
+power_30_std,Grid power [std],7,0.0,0
+reactive_power_28_min,Possible grid inductive reactive power [min],7,0.0,0
+power_30_max,Grid power [max],7,0.0,0
+power_30_avg,Grid power [avg],7,-0.0,1
+sensor_5_avg,Pitch angle [avg],7,0.0,0
+sensor_5_max,Pitch angle [max],7,0.0,0
+sensor_5_min,Pitch angle [min],7,0.0,0
+sensor_5_std,Pitch angle [std],7,0.0,0
+sensor_8_avg,Temperature in the choke coils on the VCS-section [avg],7,0.0,0
+sensor_9_avg,Temperature on the VCP-board [avg],7,0.0,0
+sensor_10_avg,Temperature in the VCS cooling water [avg],7,0.0,0
+sensor_11_avg,Temperature in gearbox bearing on high speed shaft [avg],7,0.0,0
+sensor_12_avg,Temperature oil in gearbox [avg],7,0.0,0
+sensor_18_avg,Generator rpm in latest period [avg],7,0.0,0
+sensor_18_max,Generator rpm in latest period [max],7,0.0,0
+sensor_18_min,Generator rpm in latest period [min],7,0.0,0
+sensor_18_std,Generator rpm in latest period [std],7,0.0,0
+sensor_20_avg,Temperature in the busbar section [avg],7,0.0,0
+sensor_21_avg,Temperature measured by the IGBT-driver on the grid side inverter [avg],7,0.0,0
+sensor_22_avg,Actual phase displacement [avg],7,0.0,0
+sensor_25_avg,Averaged current in phase 3 [avg],7,0.0,0
+sensor_26_avg,Grid frequency [avg],7,0.0,0
+reactive_power_27_avg,Possible grid capacitive reactive power [avg],7,0.0,0
+reactive_power_27_max,Possible grid capacitive reactive power [max],7,0.0,0
+reactive_power_27_min,Possible grid capacitive reactive power [min],5,0.0,0
+reactive_power_27_std,Possible grid capacitive reactive power [std],7,0.0,0
+reactive_power_28_avg,Possible grid inductive reactive power [avg],7,0.0,0
+reactive_power_28_max,Possible grid inductive reactive power [max],5,0.0,0
+reactive_power_28_std,Possible grid inductive reactive power [std],7,0.0,0
+sensor_53_avg,Temperature in the nose cone [avg],7,0.0,0

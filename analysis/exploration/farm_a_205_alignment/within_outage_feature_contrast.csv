@@ -1,0 +1,72 @@
+feature,description,outages,median_effect_sd,outages_with_effect_over_0_8_sd_same_sign,median_205,median_other_rows,flatline_share_205,flatline_share_other
+sensor_11_avg,Temperature in gearbox bearing on high speed shaft [avg],6,-1.22,6,25.5,29.0,0.93,0.88
+sensor_44,Active power - generator disconnected,6,1.14,3,-318.5,-475.5,0.32,0.14
+sensor_12_avg,Temperature oil in gearbox [avg],6,-1.12,5,27.0,30.0,0.93,0.86
+power_30_avg,Grid power [avg],6,1.06,3,-0.001,-0.001,0.54,0.37
+sensor_8_avg,Temperature in the choke coils on the VCS-section [avg],6,-1.02,6,25.5,28.5,0.92,0.85
+sensor_36_avg,Temperature measured by the IGBT-driver on the rotor side inverter phase2 [avg],6,-0.99,3,30.0,33.0,0.91,0.93
+sensor_7_avg,Temperature in the top nacelle controller [avg],6,-0.95,3,31.5,33.5,0.83,0.89
+sensor_35_avg,Temperature measured by the IGBT-driver on the rotor side inverter phase1 [avg],6,-0.94,3,31.0,32.0,0.91,0.93
+sensor_41_avg,Temperature oil in hydraulic group [avg],6,-0.93,3,31.5,35.5,0.86,0.87
+sensor_21_avg,Temperature measured by the IGBT-driver on the grid side inverter [avg],6,-0.92,3,31.25,32.5,0.9,0.93
+power_30_min,Grid power [min],6,0.86,3,-0.001,-0.011,0.5,0.28
+sensor_37_avg,Temperature measured by the IGBT-driver on the rotor side inverter phase3 [avg],6,-0.82,3,30.25,31.0,0.92,0.93
+sensor_25_avg,Averaged current in phase 3 [avg],6,-0.78,3,2.0,4.4,0.65,0.37
+sensor_23_avg,Averaged current in phase 1 [avg],6,-0.76,3,2.0,2.35,0.59,0.38
+sensor_10_avg,Temperature in the VCS cooling water [avg],6,-0.75,3,30.0,31.5,0.88,0.9
+sensor_24_avg,Averaged current in phase 2 [avg],6,-0.75,3,2.0,4.25,0.55,0.38
+sensor_20_avg,Temperature in the busbar section [avg],6,-0.73,3,28.0,29.25,0.88,0.9
+power_30_std,Grid power [std],6,-0.72,3,0.0,0.002,0.49,0.33
+wind_speed_3_max,Windspeed [max],6,-0.7,3,5.075,6.75,0.33,0.05
+sensor_31_min,Grid reactive power [min],6,0.63,3,-1.05,-15.95,0.49,0.23
+sensor_1_avg,Wind absolute direction [avg],6,0.63,2,267.525,108.3,0.28,0.01
+wind_speed_3_std,Windspeed [std],6,-0.61,3,0.5,0.65,0.46,0.28
+sensor_31_avg,Grid reactive power [avg],6,0.61,2,-0.0,-0.001,0.62,0.35
+sensor_43_avg,Nacelle temperature [avg],6,-0.57,3,26.5,28.25,0.83,0.86
+sensor_38_avg,Temperature in HV transformer phase L1 [avg],6,-0.57,2,60.5,60.5,0.84,0.93
+sensor_5_max,Pitch angle [max],6,0.57,2,89.65,89.5,0.95,0.84
+sensor_9_avg,Temperature on the VCP-board [avg],6,-0.56,3,36.0,35.5,0.81,0.88
+sensor_39_avg,Temperature in HV transformer phase L2 [avg],6,-0.55,2,60.5,61.0,0.85,0.91
+wind_speed_3_avg,Windspeed [avg],6,-0.55,3,2.975,3.875,0.38,0.08
+sensor_18_avg,Generator rpm in latest period [avg],6,-0.54,2,0.0,5.7,0.71,0.24
+sensor_47,Reactive power - generator disconnected,6,0.54,2,-73.0,-337.0,0.21,0.09
+sensor_5_avg,Pitch angle [avg],6,0.53,2,89.65,89.4,0.89,0.88
+sensor_22_avg,Actual phase displacement [avg],6,0.52,3,0.95,0.825,0.85,0.84
+sensor_31_std,Grid reactive power [std],6,-0.52,2,0.0,2.5,0.61,0.35
+sensor_40_avg,Temperature in HV transformer phase L3 [avg],6,-0.47,2,54.5,55.0,0.86,0.93
+sensor_6_avg,Temperature in the hub controller [avg],6,-0.47,1,25.5,26.5,0.77,0.74
+sensor_52_min,Rotor rpm [min],2,-0.47,0,0.0,0.0,0.98,0.96
+sensor_18_max,Generator rpm in latest period [max],6,-0.47,1,0.0,22.85,0.7,0.23
+sensor_5_min,Pitch angle [min],6,0.47,1,89.65,87.65,0.9,0.79
+sensor_2_avg,Wind relative direction [avg],6,-0.41,2,-52.225,-6.4,0.28,0.01
+wind_speed_3_min,Windspeed [min],6,-0.38,2,0.75,1.275,0.39,0.14
+sensor_50,Total active power,6,0.38,2,-318.5,-475.5,0.32,0.14
+sensor_18_std,Generator rpm in latest period [std],6,-0.38,1,0.0,5.175,0.7,0.24
+power_29_max,Possible grid active power [max],6,-0.35,1,0.032,0.074,0.42,0.41
+wind_speed_4_avg,Estimated windspeed [avg],6,-0.33,1,2.975,3.6,0.41,0.25
+sensor_51,Total reactive power,6,0.33,1,-73.0,-337.0,0.21,0.09
+power_29_std,Possible grid active power [std],6,-0.32,1,0.008,0.015,0.42,0.27
+sensor_18_min,Generator rpm in latest period [min],5,-0.31,1,0.0,0.0,0.95,0.85
+sensor_32_avg,Averaged voltage in phase 1 [avg],6,-0.29,2,400.3,400.9,0.08,0.04
+sensor_52_avg,Rotor rpm [avg],5,-0.29,0,0.0,0.0,0.98,0.91
+power_29_avg,Possible grid active power [avg],6,-0.28,2,0.007,0.027,0.42,0.27
+sensor_52_max,Rotor rpm [max],5,-0.24,0,0.0,0.0,0.98,0.92
+reactive_power_28_std,Possible grid inductive reactive power [std],3,-0.21,0,0.0,0.0,0.98,0.98
+sensor_52_std,Rotor rpm [std],5,-0.21,0,0.0,0.0,0.98,0.93
+reactive_power_28_avg,Possible grid inductive reactive power [avg],3,0.21,0,0.0,0.0,0.98,0.98
+reactive_power_27_std,Possible grid capacitive reactive power [std],3,-0.21,0,0.0,0.0,0.98,0.98
+reactive_power_27_max,Possible grid capacitive reactive power [max],3,-0.21,0,0.0,0.0,0.98,0.98
+reactive_power_27_avg,Possible grid capacitive reactive power [avg],3,-0.21,0,0.0,0.0,0.98,0.98
+reactive_power_28_min,Possible grid inductive reactive power [min],3,0.21,0,0.0,0.0,0.98,0.98
+power_29_min,Possible grid active power [min],6,-0.2,1,0.0,0.0,0.81,0.55
+sensor_42_avg,Nacelle direction [avg],6,-0.13,1,196.5,114.65,0.97,0.75
+sensor_5_std,Pitch angle [std],6,-0.13,0,0.0,0.0,0.9,0.82
+sensor_34_avg,Averaged voltage in phase 3 [avg],6,-0.12,2,397.1,397.675,0.04,0.03
+sensor_33_avg,Averaged voltage in phase 2 [avg],6,-0.12,1,398.8,399.0,0.03,0.03
+power_30_max,Grid power [max],6,-0.11,0,-0.001,-0.001,0.83,0.77
+sensor_26_avg,Grid frequency [avg],5,-0.1,0,50.0,50.0,0.94,0.98
+sensor_48,Reactive power - generator connected in delta,6,0.08,0,0.0,0.0,0.98,0.98
+sensor_45,Active power - generator connected in delta,6,-0.07,0,0.0,0.0,0.98,0.98
+sensor_53_avg,Temperature in the nose cone [avg],6,-0.05,1,21.5,21.5,0.78,0.76
+sensor_31_max,Grid reactive power [max],6,0.04,1,-0.2,-0.3,0.72,0.68
+sensor_0_avg,Ambient temperature [avg],6,-0.01,0,22.0,20.5,0.74,0.81

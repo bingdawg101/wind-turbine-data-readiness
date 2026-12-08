@@ -1,0 +1,16 @@
+% DECISION LOG -- one running document (Logbook/Registers/decision_log.tex).
+% Add one row per decision. Never delete rows: mark superseded decisions instead.
+\documentclass[11pt,a4paper]{article}
+\usepackage{../Templates/mengproj}
+\renewcommand{\entrytype}{Decision log}
+\renewcommand{\entrydate}{Running record}
+\begin{document}
+\entryheader{Register}{Decision log}
+\begin{longtable}{@{}p{1.1cm}p{2.0cm}p{3.6cm}p{3.4cm}p{3.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Date} & \textbf{Decision} & \textbf{Alternatives considered} & \textbf{Rationale / evidence} \\
+\midrule\endhead
+D-001 & DD Mon YYYY & \todo{decision} & \todo{options} & \todo{why; link to session/meeting} \\
+\bottomrule
+\end{longtable}
+\end{document}

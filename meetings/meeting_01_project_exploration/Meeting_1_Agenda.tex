@@ -1,0 +1,57 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../../logbook/Templates/mengproj}
+
+\renewcommand{\entrytype}{Meeting 1 agenda}
+\renewcommand{\entrydate}{20 October 2026}
+
+\begin{document}
+
+\entryheader{Supervisor meeting 1}{Agenda}
+
+\begin{metatable}
+  Date         & 19 October 2026 \\
+  Attendees    & \studentname; \supervisorname \\
+  Project      & \projecttitle\ (\modulecode) \\
+  Bring        & Project exploration document; risk assessment discussion note \\
+\end{metatable}
+
+\section*{1. Project concept and scope}
+\begin{itemize}
+  \item Proposed project: SCADA error-detection toolkit, validated by controlled error injection, measuring impact on ML fault detection.
+  \item \textbf{Decision needed:} is the scope right? What to cut or add?
+\end{itemize}
+
+\section*{2. Data}
+\begin{itemize}
+  \item Primary dataset(s): CARE-to-Compare for labelled impact experiments; Kelmarsh or Penmanshiel for physics-based checks.
+  \item May I cache extracts locally? Any limits on server use?
+  \item Known data issues I should look for; asset-ID mapping and timestamp/time-zone questions in the CARE tables.
+\end{itemize}
+
+\section*{3. Timeline}
+\begin{itemize}
+  \item Computations must conclude by \textbf{26 February 2027}; draft Gantt chart in the exploration document.
+  \item Meeting rhythm and what to send beforehand.
+\end{itemize}
+
+\section*{4. Task 1: compliance pack (due 9 November)}
+\begin{itemize}
+  \item Draft risk list: hazards, ratings, working locations; any site or lab visit planned?
+  \item Confirm COSHH not applicable and low-risk EC2 ethics form.
+  \item Supervisor review and signature process.
+\end{itemize}
+
+\section*{5. Working practices}
+\begin{itemize}
+  \item Version control, code ownership and licensing; publication potential.
+  \item Compute access (Hamilton or standard PC).
+  \item Which dissertation brief applies to me (the supplied one is the BEng module)?
+\end{itemize}
+
+\section*{6. Actions and next meeting}
+\begin{itemize}
+  \item Agree actions and deadlines before the next meeting.
+  \item Next meeting: \rule{4cm}{0.4pt}
+\end{itemize}
+
+\end{document}

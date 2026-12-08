@@ -1,0 +1,30 @@
+sensor,turbine,edp,start,end,rows,max_sensors_at_205,status,days_from_nearest_labelled_event,event,power_kw_median,gen_rpm_median,wind_median
+bearing 2 (#13),0,T07,2023-08-28 11:30:00,2023-08-28 14:00:00,16,1,0:16,8.2,nearest event 0: Generator bearing failure,-2.0,0.0,3.8
+bearing 2 (#13),10,T09,2022-10-17 12:30:00,2022-10-18 09:00:00,124,1,3:124,-67.6,nearest event 40: Generator bearing failure,-1.0,0.0,2.8
+bearing 1 (#14),10,T09,2023-01-16 12:30:00,2023-01-20 14:30:00,588,1,4:588,0.0,INSIDE event 40: Generator bearing failure,-2.0,5.0,3.8
+bearing 1 (#14),10,T09,2023-01-25 17:10:00,2023-01-26 10:00:00,102,1,3:102,0.2,nearest event 40: Generator bearing failure,-2.0,0.0,2.9
+bearing 2 (#13),10,T09,2023-01-27 10:30:00,2023-01-27 13:00:00,16,1,3:16,1.9,nearest event 40: Generator bearing failure,-2.0,0.0,9.0
+bearing 1 (#14),21,T06,2022-07-20 14:30:00,2022-07-20 15:50:00,9,6,4:9,-387.8,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+bearing 2 (#13),21,T06,2022-07-20 14:30:00,2022-07-20 15:50:00,9,6,4:9,-387.8,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+split ring (#19),21,T06,2022-07-20 14:30:00,2022-07-20 15:50:00,9,6,4:9,-387.8,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+stator ph1 (#15),21,T06,2022-07-20 14:30:00,2022-07-20 15:50:00,9,6,4:9,-387.8,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+stator ph2 (#16),21,T06,2022-07-20 14:30:00,2022-07-20 15:50:00,9,6,4:9,-387.8,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+stator ph3 (#17),21,T06,2022-07-20 14:30:00,2022-07-20 15:50:00,9,6,4:9,-387.8,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+bearing 1 (#14),21,T06,2022-07-21 08:40:00,2022-07-21 09:10:00,4,6,4:4,-387.0,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+bearing 2 (#13),21,T06,2022-07-21 08:40:00,2022-07-21 09:10:00,4,6,4:4,-387.0,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+split ring (#19),21,T06,2022-07-21 08:40:00,2022-07-21 09:10:00,4,6,4:4,-387.0,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+stator ph1 (#15),21,T06,2022-07-21 08:40:00,2022-07-21 09:10:00,4,6,4:4,-387.0,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+stator ph2 (#16),21,T06,2022-07-21 08:40:00,2022-07-21 09:10:00,4,6,4:4,-387.0,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+stator ph3 (#17),21,T06,2022-07-21 08:40:00,2022-07-21 09:10:00,4,6,4:4,-387.0,nearest event 22: Hydraulic group,-2.0,0.0,0.4
+split ring (#19),21,T06,2022-07-21 16:40:00,2022-07-21 18:10:00,6,1,4:6,-386.7,nearest event 22: Hydraulic group,-2.0,2.0,6.7
+split ring (#19),21,T06,2022-07-24 17:40:00,2022-07-24 17:50:00,2,1,3:2,-383.7,nearest event 22: Hydraulic group,-7.0,17.0,12.6
+bearing 1 (#14),21,T06,2022-11-02 12:00:00,2022-11-02 14:30:00,15,5,0:15,-282.8,nearest event 22: Hydraulic group,-3.0,0.0,4.4
+bearing 2 (#13),21,T06,2022-11-02 12:00:00,2022-11-02 14:30:00,15,5,0:15,-282.8,nearest event 22: Hydraulic group,-3.0,0.0,4.4
+stator ph1 (#15),21,T06,2022-11-02 12:00:00,2022-11-02 14:30:00,15,5,0:15,-282.8,nearest event 22: Hydraulic group,-3.0,0.0,4.4
+stator ph2 (#16),21,T06,2022-11-02 12:00:00,2022-11-02 14:30:00,15,5,0:15,-282.8,nearest event 22: Hydraulic group,-3.0,0.0,4.4
+stator ph3 (#17),21,T06,2022-11-02 12:00:00,2022-11-02 14:30:00,15,5,0:15,-282.8,nearest event 22: Hydraulic group,-3.0,0.0,4.4
+bearing 1 (#14),21,T06,2022-11-03 20:20:00,2022-11-04 08:30:00,73,5,0:73,-281.1,nearest event 22: Hydraulic group,-1.0,0.0,0.4
+bearing 2 (#13),21,T06,2022-11-03 20:20:00,2022-11-04 09:30:00,74,5,0:74,-281.0,nearest event 22: Hydraulic group,-1.0,0.0,0.4
+stator ph1 (#15),21,T06,2022-11-03 20:20:00,2022-11-04 09:30:00,74,5,0:74,-281.0,nearest event 22: Hydraulic group,-1.0,0.0,0.4
+stator ph2 (#16),21,T06,2022-11-03 20:20:00,2022-11-04 08:30:00,73,5,0:73,-281.1,nearest event 22: Hydraulic group,-1.0,0.0,0.4
+stator ph3 (#17),21,T06,2022-11-03 20:20:00,2022-11-04 08:30:00,73,5,0:73,-281.1,nearest event 22: Hydraulic group,-1.0,0.0,0.4

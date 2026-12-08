@@ -1,0 +1,83 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+\setlist{nosep,leftmargin=*,itemsep=0.25em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\pagestyle{empty}
+
+\begin{document}
+
+{\Large\textbf{Notes: CARE to Compare (G\"uck et al. 2024)}}\\
+{\small Data journal, 9(12), 138. Fraunhofer IEE. Dataset on Zenodo, CC BY-SA 4.0.}
+
+\textbf{What it is:} they \emph{made} the dataset and the score. It's a data paper, so only a tiny baseline test at the end. Farm A is EDP, onshore open data (Portugal) which they relabelled, farms B and C are new and anonymised, but are offshore German.
+
+\section*{Why they did it}
+\begin{itemize}
+  \item Not enough public wind SCADA data with proper fault info. Most papers use private data, so no one can compare or reproduce anything.
+  \item Public wind datasets exist but have no good fault labels.
+  \item Claim: this is the most detailed public one so far. Admit wrong labels can't be fully removed.
+\end{itemize}
+
+\section*{The data}
+\begin{itemize}
+  \item 95 datasets, 89 turbine-years, 36 turbines, 3 farms, 10-min data
+  \item \textbf{A:} 5 turbines, onshore Portugal, 22 datasets (11 anomaly / 11 normal), 86 features
+  \item \textbf{B:} 9 turbines, offshore Germany, 15 datasets (6 / 9), 257 features
+  \item \textbf{C:} 22 turbines, offshore Germany, 58 datasets (27 / 31), 957 features
+  \item Total 44 anomaly / 51 normal (check: Zenodo now says 45 / 50 after label fixes, which version do I have?)
+  \item Each dataset = 1 year training + 4--98 days prediction
+  \item Status ID: only 0 (normal) and 2 (idling) count as normal. 1 derated, 3 service, 4 fault, 5 other
+  \item Farm A status was \emph{made up} from the fault log: 14 days before a fault $=$ 4, 3 days after $=$ 3
+\end{itemize}
+
+\section*{Their own data quality warnings (my angle!)}
+\begin{itemize}
+  \item B and C: missing values filled with \textbf{0}, so long runs of zeros are gaps, not real readings
+  \item B and C: status only logged on change, so can be inconsistent
+  \item A: status comes from the logbook only, so check power and wind speed too
+  \item Event start times are a bit of a guess
+  \item They flag all this but never test how much it hurts detection
+\end{itemize}
+
+\section*{CARE score}
+Four parts, all only on points with a normal status:
+\begin{itemize}
+  \item \textbf{C}overage: how many anomalies caught. $F_\beta$ with $\beta=\tfrac12$ (cares more about precision than recall)
+  \[ F_\beta=\frac{(1+\beta^2)\,tp}{(1+\beta^2)\,tp+\beta^2\,fn+fp} \]
+  \item \textbf{A}ccuracy: on the normal-only datasets, how well it stays quiet (it's really specificity)
+  \[ Acc=\frac{tn}{fp+tn} \]
+  \item \textbf{R}eliability: event-based $F_\beta$ ($EF_\beta$). A counter goes up 1 for each detection and down 1 for each miss (not below 0), and only counts abnormal status points. Alarm if it hits 72 = 12 hours of 10-min points
+  \item \textbf{E}arliness: weighted score. Event scaled to 0--1, weight is 1 for the first half, then drops linearly to 0. Detections early in the event count most
+  \[ WS=\frac{\sum w_{t_i}\,p_{t_i}}{\sum w_{t_i}} \]
+\end{itemize}
+
+Combined (normal data counts double):
+\[ WA=\tfrac15\big(\overline{F_\beta}+\overline{WS}+EF_\beta+2\,\overline{Acc}\big) \]
+\[ CARE=\begin{cases}0 & \text{no anomalies detected}\\ \overline{Acc} & \overline{Acc}<0.5\\ WA & \text{otherwise}\end{cases} \]
+
+Everything depends on a threshold, and the 72 was tuned on this dataset, so that's a limitation.
+
+\section*{Baselines}
+Autoencoder \textbf{0.66}, random 0.5, all-normal or all-anomaly 0, isolation forest not above 0.5.\\
+Autoencoder: good on normal data but doesn't catch many anomalies.
+
+\section*{What I can use}
+\begin{itemize}
+  \item CARE is a ready-made, published way to say ``did detection get worse?'' when I inject errors or clean the data
+  \item Plan: reproduce $\approx$0.66, inject errors, see how it drops, then see how much the toolkit gets back
+  \item Their zero-filled gaps tie into my zero-variance and frozen sensor findings. Farm A status ties into ``status normal but no power''
+  \item Gap to claim: they list the data problems but nobody measures the effect on CARE (still need to check this against Chesterman 2026)
+\end{itemize}
+
+\section*{To chat through / check}
+\begin{itemize}
+  \item Which version of the data do I have?
+  \item Min/max/std columns are unreliable per Zenodo (Farm B: use averages only)
+  \item Is the autoencoder one I can reproduce? Roelofs 2021 probably has the details
+\end{itemize}
+
+\end{document}
